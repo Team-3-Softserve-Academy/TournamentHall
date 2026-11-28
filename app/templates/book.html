@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Book of Knights{% endblock %}
+{% block title %}Book of {{ 'Knights' if role == 'Knight' else 'Lords' }}{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/book.css') }}" />
 {% endblock %}
@@ -71,10 +71,6 @@
       <form method="POST"
             action="{{ url_for('knight_key.spy_knight', target_knight_id=entry.id) }}"
             class="gossip-password-form">
-
-        {% if csrf_token %}
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% endif %}
 
         <label for="gossip-password-{{ entry.id }}">
           Enter Gossip password
