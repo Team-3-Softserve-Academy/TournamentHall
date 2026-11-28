@@ -1,6 +1,10 @@
+import logging
+from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
+
+logger = logging.getLogger(__name__)
 
 def get_all_lords():
     try:
@@ -17,8 +21,9 @@ def get_all_lords():
                 for lord in lords
             ], None
 
-    except Exception as ex:
-        return None, f"Database Error: {ex}"
+    except Exception:
+        logger.exception("book_service.get_all_lords failed")
+        return None, GENERIC_ERROR
 
 
 def _get_viewer_house(session, role, profile_id):
@@ -76,5 +81,6 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
 
             return result, None
 
-    except Exception as ex:
-        return None, f"Database Error: {ex}"
+    except Exception:
+        logger.exception("book_service.get_all_knights failed")
+        return None, GENERIC_ERROR

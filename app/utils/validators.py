@@ -1,10 +1,23 @@
 import hashlib
+from werkzeug.security import generate_password_hash, check_password_hash
 
 FORBIDDEN_CHARS = ";,'[].{}()<>\\|/&="
 
 def hash_password(password):
-    return hashlib.sha256(password.encode("utf-8")).hexdigest()
+    return generate_password_hash(password)
 
+def verify_password(password_hash, password):
+    return check_password_hash(password_hash, password)
+
+
+def hash_spy_key(key):
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
+
+
+def validate_password(password):
+    if len(password) < 8 or not any(char.isdigit() for char in password):
+        return "Password must be at least 8 characters long and contain a digit."
+    return None
 
 def has_forbidden_chars(text):
     if not text:

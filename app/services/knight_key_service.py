@@ -1,8 +1,12 @@
-from app.utils.validators import hash_password, has_forbidden_chars
+from app.utils.validators import hash_spy_key, has_forbidden_chars
+from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from datetime import datetime, timezone
 import secrets, hmac
+import logging
+
+logger = logging.getLogger(__name__)
 
 def get_spy_key_status(knight_id):
     try:
@@ -20,8 +24,9 @@ def get_spy_key_status(knight_id):
                     "key_last_updated": knight.key_last_updated.isoformat() if knight.key_last_updated else None,
                     }, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("knight_key_service.get_spy_key_status failed")
+        return None, GENERIC_ERROR
 
 
 def generate_spy_key(knight_id):
@@ -36,7 +41,7 @@ def generate_spy_key(knight_id):
                 return None, "Spy key can only be generated once per calendar day."
 
             raw_key = secrets.token_urlsafe(16)
-            key_hash = hash_password(raw_key)
+            key_hash = hash_spy_key(raw_key)
 
             knight = KnightRepository(session).update_key(knight_id, key_hash, now)
 
@@ -44,8 +49,9 @@ def generate_spy_key(knight_id):
                     "key_last_updated": knight.key_last_updated.isoformat() if (knight and knight.key_last_updated) else None,
                     }, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("knight_key_service.generate_spy_key failed")
+        return None, GENERIC_ERROR
 
 
 def spy_on_knight(spy_knight_id, target_knight_id, provided_key):
@@ -68,7 +74,7 @@ def spy_on_knight(spy_knight_id, target_knight_id, provided_key):
             if spy_knight.key_last_updated is None or spy_knight.key_last_updated.date() != now.date():
                 return None, "Spy key expired"
 
-            if not hmac.compare_digest(hash_password(provided_key), spy_knight.key_hash):
+            if not hmac.compare_digest(hash_spy_key(provided_key), spy_knight.key_hash):
                 return None, "Provided key is invalid"
 
             target_knight = KnightRepository(session).get_by_id(target_knight_id)
@@ -84,5 +90,6 @@ def spy_on_knight(spy_knight_id, target_knight_id, provided_key):
                     "protection": target_knight.protection,
             }, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("knight_key_service.spy_on_knight failed")
+        return None, GENERIC_ERROR

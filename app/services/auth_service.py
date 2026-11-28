@@ -1,9 +1,13 @@
-from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats
+import logging
+from app.services import GENERIC_ERROR
+from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats, verify_password, validate_password
 from database.models import Session
 from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+
+logger = logging.getLogger(__name__)
 
 
 def register_user(data: dict):
@@ -18,8 +22,12 @@ def register_user(data: dict):
     if role not in ("Lord", "Knight", "CommonFolk"):
         return None, "Role must be Lord or Knight or CommonFolk."
 
-    if has_forbidden_chars(login) or has_forbidden_chars(password):
-        return None, "Forbidden chars in entry fields."
+    if has_forbidden_chars(login):
+        return None, "Forbidden chars in login."
+
+    password_error = validate_password(password)
+    if password_error:
+        return None, password_error
 
     if not full_name:
         return None, "Full name cannot be empty."
@@ -81,8 +89,9 @@ def register_user(data: dict):
 
             return {"user_id": profile.user_id, "profile_id": profile.id, "login": login, "role": role}, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("auth_service.register_user failed")
+        return None, GENERIC_ERROR
 
 
 def authenticate_user(login, password):
@@ -91,23 +100,27 @@ def authenticate_user(login, password):
     if not login or not password:
         return None, "Login and password are required."
 
-    if has_forbidden_chars(login) or has_forbidden_chars(password):
-        return None, "Forbidden chars in entry fields."
-
     try:
         with Session() as session:
-            hashed_password = hash_password(password)
-            profile = UserRepository(session).get_data_by_credentials(login, hashed_password)
+            user_repo = UserRepository(session)
+            user = user_repo.get_by_login(login)
+
+            if not user or not verify_password(user.password_hash, password):
+                return None, "Invalid login or password."
+
+            profile = user_repo.get_profile(user)
 
             if not profile:
-                return None, "User does not exist."
+                logger.error("User %s has no %s profile", user.id, user.role)
+                return None, GENERIC_ERROR
 
             return {
-                "user_id": profile.user_id,
+                "user_id": user.id,
                 "profile_id": profile.id,
-                "login": login,
-                "role": type(profile).__name__,
+                "login": user.login,
+                "role": user.role,
             }, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("auth_service.authenticate_user failed")
+        return None, GENERIC_ERROR
