@@ -1,3 +1,4 @@
+from sqlalchemy.orm import selectinload
 from database.models import Knight, User
 from sqlalchemy import select
 
@@ -11,8 +12,7 @@ class KnightRepository:
             login, 
             password_hash,
             photo_url,
-            house,
-            motto,
+            house_id,
             strength,
             protection,
             dexterity,
@@ -29,8 +29,7 @@ class KnightRepository:
         knight_role=Knight(
             full_name=full_name, 
             photo_url=photo_url,
-            house=house,
-            motto=motto,
+            house_id=house_id,
             strength=strength,
             protection=protection,
             dexterity=dexterity,
@@ -53,7 +52,7 @@ class KnightRepository:
 
     def get_all(self):
         return self.session.execute(
-            select(Knight)
+            select(Knight).options(selectinload(Knight.house))
         ).scalars().all()
 
     def update_key(self, knight_id, key_hash, updated_at):

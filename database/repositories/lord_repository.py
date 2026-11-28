@@ -1,5 +1,6 @@
 from database.models import Lord, User
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 class LordRepository:
     def __init__(self, session):
@@ -11,7 +12,7 @@ class LordRepository:
             login, 
             password_hash,
             photo_url,
-            house
+            house_id
         ):  
         lord_user=User(
             login=login, 
@@ -24,7 +25,7 @@ class LordRepository:
         lord_role=Lord(
             full_name=full_name, 
             photo_url=photo_url,
-            house=house,
+            house_id=house_id,
             
             user_id=lord_user.id,
         )
@@ -44,5 +45,5 @@ class LordRepository:
 
     def get_all(self):
         return self.session.execute(
-            select(Lord)
+            select(Lord).options(selectinload(Lord.house))
         ).scalars().all()
