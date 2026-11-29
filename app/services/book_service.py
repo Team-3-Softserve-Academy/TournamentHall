@@ -33,7 +33,7 @@ def _get_viewer_house_id(session, role, profile_id):
 
     if role == "Knight":
         viewer = KnightRepository(session).get_by_id(int(profile_id))
-        return viewer.house_id if viewer else None
+        return viewer.house_id if (viewer and viewer.is_member) else None
 
     if role == "Lord":
         viewer = LordRepository(session).get_by_id(int(profile_id))
@@ -56,6 +56,7 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                 )
                 is_same_house = (
                     viewer_house_id is not None
+                    and knight.is_member
                     and knight.house_id == viewer_house_id
                 )
                 can_view_stats = (
@@ -69,8 +70,8 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                     "id": knight.id,
                     "role": "Knight",
                     "full_name": knight.full_name,
-                    "house": knight.house.name if knight.house else None,
-                    "house_motto": knight.house.motto if knight.house else None,
+                    "house": knight.house.name if knight.is_member else None,
+                    "house_motto": knight.house.motto if knight.is_member else None,
                     "photo_url": knight.photo_url,
                     "is_white_knight": bool(knight.is_white_knight),
                     "can_view_stats": can_view_stats,

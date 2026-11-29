@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 from app.services import GENERIC_ERROR
 from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats, verify_password, validate_password
 from database.models import Session
@@ -92,6 +93,9 @@ def register_user(data: dict):
                 if err:
                     return None, err
                 strength, dexterity, protection = stats
+
+                requested_at = datetime.now(timezone.utc).replace(tzinfo=None) if house_id else None
+
                 profile = KnightRepository(session).create(
                     full_name=full_name,
                     login=login,
@@ -102,6 +106,7 @@ def register_user(data: dict):
                     photo_url=None,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
+                    house_requested_at=requested_at,
                 )
 
             return {"user_id": profile.user_id, "profile_id": profile.id, "login": login, "role": role}, None

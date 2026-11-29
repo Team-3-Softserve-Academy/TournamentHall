@@ -16,7 +16,8 @@ class KnightRepository:
             strength,
             protection,
             dexterity,
-            is_white_knight
+            is_white_knight,
+            house_requested_at=None,
         ):
         knight_user=User(
             login=login, 
@@ -34,7 +35,8 @@ class KnightRepository:
             protection=protection,
             dexterity=dexterity,
             user_id=knight_user.id,
-            is_white_knight=is_white_knight
+            is_white_knight=is_white_knight,
+            house_requested_at=house_requested_at,
         )
 
         self.session.add(knight_role)
@@ -73,3 +75,19 @@ class KnightRepository:
         self.session.flush()
 
         return knight
+
+    def get_pending_by_house(self, house_id):
+        return self.session.execute(
+            select(Knight)
+            .where(Knight.house_id == house_id, Knight.house_requested_at.isnot(None))
+            .order_by(Knight.house_requested_at)
+        ).scalars().all()
+
+    def approve_request(self, knight):
+        knight.house_requested_at = None
+        self.session.flush()
+
+    def remove_from_house(self, knight):
+        knight.house_requested_at = None
+        knight.house_id = None
+        self.session.flush()
