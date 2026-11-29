@@ -3,6 +3,7 @@ from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+from database.repositories.login_ip_repository import LoginIpRepository
 
 logger = logging.getLogger(__name__)
 
@@ -37,3 +38,14 @@ def return_from_wall(lord_id, knight_id):
     except Exception:
         logger.exception("wall_service.return_from_wall failed")
         return None, GENERIC_ERROR
+
+
+def is_ip_banned(ip, exempt_ips):
+    if not ip or ip in exempt_ips:
+        return False
+    try:
+        with Session() as session:
+            return LoginIpRepository(session).is_banned(ip)
+    except Exception:
+        logger.exception("wall_service.is_ip_banned failed")
+        return False

@@ -42,7 +42,7 @@ class LoginIp(Base):
 
     id=Column(Integer, primary_key=True)
     user_id=Column(ForeignKey("users.id", name="fk_login_ips_user_id"), nullable=False)
-    ip=Column(String(100), nullable=False)
+    ip=Column(String(100), nullable=False, index=True)
     last_seen_at=Column(DateTime, nullable=False)
 
 class House(Base):

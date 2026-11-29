@@ -7,7 +7,7 @@ from app.blueprints.knight_key import knight_key_bp
 from app.blueprints.books import books_bp
 from app.blueprints.cabinet import cabinet_bp
 from app.blueprints.wall import wall_bp
-from app.services.wall_service import is_exiled
+from app.services.wall_service import is_exiled, is_ip_banned
 import logging
 
 jwt = JWTManager()
@@ -56,6 +56,10 @@ def create_app():
     def send_exiled_to_wall():
         if request.endpoint in WALL_OPEN_ENDPOINTS:
             return None
+
+        if is_ip_banned(request.remote_addr, app.config["WALL_EXEMPT_IPS"]):
+            return redirect(url_for("wall.the_wall"))
+
         try:
             verify_jwt_in_request(optional=True)
             user_id = get_jwt_identity()

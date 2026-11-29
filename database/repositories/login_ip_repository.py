@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
-from database.models import LoginIp
+from database.models import LoginIp, User
 
 class LoginIpRepository():
     def __init__(self, session):
@@ -17,3 +17,11 @@ class LoginIpRepository():
         else:
             self.session.add(LoginIp(user_id=user_id, ip=ip, last_seen_at=now))
         self.session.flush()
+
+    def is_banned(self, ip):
+        return self.session.execute(
+            select(LoginIp.id)
+            .join(User, LoginIp.user_id == User.id)
+            .where(LoginIp.ip == ip, User.exiled_by.is_not(None))
+            .limit(1)
+        ).first() is not None
