@@ -14,7 +14,7 @@ DB_NAME=os.getenv("DB_NAME")
 
 DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, hide_parameters=True)
 Base=declarative_base()
 Session=sessionmaker(engine)
 
@@ -26,7 +26,7 @@ class User(Base):
 
     id=Column(Integer, primary_key=True)
     login=Column(String(100), unique=True, nullable=False)
-    password_hash=Column(String(100), nullable=False)
+    password_hash=Column(String(255), nullable=False)
     role=Column(String(20), nullable=False)
 
 class Lord(Base):

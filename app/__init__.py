@@ -5,12 +5,22 @@ from app.config import Config
 from app.blueprints.auth import auth_bp
 from app.blueprints.knight_key import knight_key_bp
 from app.blueprints.books import books_bp
+import logging
 
 jwt = JWTManager()
 
+def _check_secrets(app):
+    for name in ("SECRET_KEY", "JWT_SECRET_KEY"):
+        value = app.config.get(name)
+        if not value or len(value) < 32:
+            raise RuntimeError(f"{name} must be at least 32 characters long.")
+
 def create_app():
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
     app = Flask(__name__)
     app.config.from_object(Config)
+    _check_secrets(app)
 
     jwt.init_app(app)
 
