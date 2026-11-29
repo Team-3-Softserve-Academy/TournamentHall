@@ -6,9 +6,32 @@ from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+from database.repositories.house_repository import HouseRepository
 
 logger = logging.getLogger(__name__)
 
+
+def _resolve_lord_house(house_repo, data):
+    choice = (data.get("house_id") or "").strip()
+
+    if choice == "new":
+        name = (data.get("new_house_name") or "").strip()
+        motto = (data.get("new_house_motto") or "").strip()
+
+        if not name or not motto:
+            return None, "House name and motto are required."
+        if has_forbidden_chars(name) or has_forbidden_chars(motto):
+            return None, "Forbidden chars in house name or motto."
+        if house_repo.get_by_name(name):
+            return None, "House already exists. Choose it from the list."
+        return house_repo.create(name, motto), None
+
+    if choice.isdigit():
+        house = house_repo.get_by_id(int(choice))
+        if house:
+            return house, None
+
+    return None, "Choose an existing house or create a new one."
 
 def register_user(data: dict):
     role = (data.get('role') or "").strip()
@@ -49,26 +72,21 @@ def register_user(data: dict):
                 profile = CommonFolkRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password)
 
             elif role == "Lord":
-                house = (data.get("house") or "").strip()
+                house, err = _resolve_lord_house(HouseRepository(session), data)
+                if err:
+                    return None, err
 
-                if not house:
-                    return None, "House cannot be empty."
-                if has_forbidden_chars(house):
-                    return None, "Forbidden chars in house."
-
-                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=None)
+                profile = LordRepository(session).create(full_name=full_name, house_id=house.id, login=login, password_hash=hashed_password, photo_url=None)
 
             elif role == "Knight":
-                house = (data.get("house") or "").strip()
-                motto = (data.get("motto") or "").strip()
-                is_white_knight = (data.get("is_white_knight") == "on")
+                choice = (data.get("house_id") or "").strip()
+                house_id = None
+                if choice:
+                    if not choice.isdigit() or not HouseRepository(session).get_by_id(int(choice)):
+                        return None, "Choose an existing house."
+                    house_id = int(choice)
 
-                if not house:
-                    return None, "House cannot be empty."
-                if has_forbidden_chars(house):
-                    return None, "Forbidden chars in house."
-                if has_forbidden_chars(motto):
-                    return None, "Forbidden chars in motto."
+                is_white_knight = (data.get("is_white_knight") == "on")
 
                 stats, err = parse_knight_stats(data.get("strength"), data.get("dexterity"), data.get("protection"))
                 if err:
@@ -80,8 +98,7 @@ def register_user(data: dict):
                     strength=strength,
                     dexterity=dexterity,
                     protection=protection,
-                    house=house,
-                    motto=motto,
+                    house_id=house_id,
                     photo_url=None,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
