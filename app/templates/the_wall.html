@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}The Wall{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center" style="max-width: 640px;">
+  <h1 class="h3 mb-3">You have been sent to the Wall</h1>
+  <p class="text-muted">A lord has exiled you to the Night's Watch. Your account can't use the site until that lord returns you.</p>
+  {% if current_user %}
+  <form method="POST" action="{{ url_for('auth.logout') }}">
+    <button type="submit" class="btn btn-outline-secondary">Sign out</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

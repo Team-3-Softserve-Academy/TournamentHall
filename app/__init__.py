@@ -1,11 +1,13 @@
-from flask import Flask, render_template, redirect, url_for
-from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, unset_jwt_cookies
+from flask import Flask, render_template, redirect, url_for, request
+from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, unset_jwt_cookies, get_jwt_identity
 from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config import Config
 from app.blueprints.auth import auth_bp
 from app.blueprints.knight_key import knight_key_bp
 from app.blueprints.books import books_bp
 from app.blueprints.cabinet import cabinet_bp
+from app.blueprints.wall import wall_bp
+from app.services.wall_service import is_exiled
 import logging
 
 jwt = JWTManager()
@@ -46,6 +48,23 @@ def create_app():
     app.register_blueprint(knight_key_bp)
     app.register_blueprint(books_bp)
     app.register_blueprint(cabinet_bp)
+    app.register_blueprint(wall_bp)
+
+    WALL_OPEN_ENDPOINTS = {"wall.the_wall", "auth.logout", "static"}
+
+    @app.before_request
+    def send_exiled_to_wall():
+        if request.endpoint in WALL_OPEN_ENDPOINTS:
+            return None
+        try:
+            verify_jwt_in_request(optional=True)
+            user_id = get_jwt_identity()
+        except Exception:
+            return None
+
+        if user_id and is_exiled(user_id):
+            return redirect(url_for("wall.the_wall"))
+        return None
 
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 

@@ -8,6 +8,7 @@ from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
 from database.repositories.house_repository import HouseRepository
+from database.repositories.login_ip_repository import LoginIpRepository
 
 logger = logging.getLogger(__name__)
 
@@ -141,8 +142,19 @@ def authenticate_user(login, password):
                 "profile_id": profile.id,
                 "login": user.login,
                 "role": user.role,
+                "exiled": user.is_exiled,
             }, None
 
     except Exception:
         logger.exception("auth_service.authenticate_user failed")
         return None, GENERIC_ERROR
+
+
+def record_login_ip(user_id, ip):
+    if not ip:
+        return
+    try:
+        with Session.begin() as session:
+            LoginIpRepository(session).record(user_id=user_id, ip=ip)
+    except Exception:
+        logger.exception("auth_service.record_login_ip failed")

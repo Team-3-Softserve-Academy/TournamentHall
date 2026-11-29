@@ -40,6 +40,10 @@ def get_cabinet(user_id):
                     }
                     for knight in KnightRepository(session).get_pending_by_house(profile.house_id)
                 ]
+                data["exiled"] = [
+                    {"knight_id": knight.id, "full_name": knight.full_name}
+                    for knight in KnightRepository(session).get_exiled_by(profile.id)
+                ]
 
             if user.role == "Knight":
                 data["strength"] = profile.strength

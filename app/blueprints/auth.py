@@ -6,7 +6,7 @@ from flask_jwt_extended import (
     get_jwt_identity,
     verify_jwt_in_request,
 )
-from app.services.auth_service import register_user, authenticate_user
+from app.services.auth_service import register_user, authenticate_user, record_login_ip
 from app.services.house_service import get_all_houses
 
 auth_bp = Blueprint("auth", __name__)
@@ -44,6 +44,8 @@ def register():
             error_banner=err,
         ), 400
 
+    record_login_ip(user_data["user_id"], request.remote_addr)
+
     access_token = create_access_token(
         identity=str(user_data["user_id"]),
         additional_claims={
@@ -75,6 +77,10 @@ def login():
             form_data=data,
             error_banner=err,
         ), 401
+
+    record_login_ip(user_data["user_id"], request.remote_addr)
+    if user_data["exiled"]:
+        return redirect(url_for("wall.the_wall"))
 
     access_token = create_access_token(
         identity=str(user_data["user_id"]),

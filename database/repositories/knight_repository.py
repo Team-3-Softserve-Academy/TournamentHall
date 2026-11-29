@@ -91,3 +91,11 @@ class KnightRepository:
         knight.house_requested_at = None
         knight.house_id = None
         self.session.flush()
+
+    def get_exiled_by(self, lord_id):
+        return self.session.execute(
+            select(Knight)
+            .join(User, Knight.user_id == User.id)
+            .where(User.exiled_by == lord_id)
+            .order_by(Knight.full_name)
+        ).scalars().all()
