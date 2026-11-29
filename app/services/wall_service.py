@@ -1,19 +1,46 @@
 import logging
 from app.services import GENERIC_ERROR
 from database.models import Session
+from datetime import datetime, timedelta, timezone
+from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
 from database.repositories.login_ip_repository import LoginIpRepository
 
 logger = logging.getLogger(__name__)
 
-def is_exiled(user_id):
+REQUEST_TIMEOUT = timedelta(hours=24)
+
+def enforce_wall(user_id):
     try:
-        with Session() as session:
-            user = UserRepository(session).get_by_id(int(user_id))
-            return bool(user and user.is_exiled)
+        with Session.begin() as session:
+            user_repo = UserRepository(session)
+            user = user_repo.get_by_id(int(user_id))
+            if not user:
+                return False
+            if user.is_exiled:
+                return True
+            if user.role != "Knight":
+                return False
+
+            knight = user_repo.get_profile(user)
+            if not knight or not knight.is_pending:
+                return False
+
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+            if now - knight.house_requested_at < REQUEST_TIMEOUT:
+                return False
+
+            lord = LordRepository(session).get_first_by_house(knight.house_id)
+            if not lord:
+                KnightRepository(session).remove_from_house(knight)
+                return False
+
+            exile_knight(session, knight, lord.id)
+            return True
+
     except Exception:
-        logger.exception("wall_service.is_exiled failed")
+        logger.exception("wall_service.enforce_wall failed")
         return False
 
 

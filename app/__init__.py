@@ -7,7 +7,7 @@ from app.blueprints.knight_key import knight_key_bp
 from app.blueprints.books import books_bp
 from app.blueprints.cabinet import cabinet_bp
 from app.blueprints.wall import wall_bp
-from app.services.wall_service import is_exiled, is_ip_banned
+from app.services.wall_service import enforce_wall, is_ip_banned
 import logging
 
 jwt = JWTManager()
@@ -66,7 +66,7 @@ def create_app():
         except Exception:
             return None
 
-        if user_id and is_exiled(user_id):
+        if user_id and enforce_wall(user_id):
             return redirect(url_for("wall.the_wall"))
         return None
 

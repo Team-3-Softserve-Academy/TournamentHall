@@ -47,3 +47,8 @@ class LordRepository:
         return self.session.execute(
             select(Lord).options(selectinload(Lord.house))
         ).scalars().all()
+
+    def get_first_by_house(self, house_id):
+        return self.session.execute(
+            select(Lord).where(Lord.house_id==house_id).order_by(Lord.id).limit(1)
+        ).scalars().first()

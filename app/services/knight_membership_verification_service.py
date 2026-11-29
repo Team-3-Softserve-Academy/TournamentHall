@@ -3,6 +3,7 @@ from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
+from app.services.wall_service import exile_knight
 
 logger = logging.getLogger(__name__)
 
@@ -31,8 +32,8 @@ def decide_join_request(lord_id, knight_id, decision):
             if decision == "decline":
                 return f"{name}'s request was declined.", None
 
-            # TODO ROOT-73: exile the knight
-            return f"{name} was rejected as an impostor.", None
+            exile_knight(session, knight, lord.id)
+            return f"{name} was rejected as an impostor and sent to the Wall.", None
 
     except Exception:
         logger.exception("knight_membership_verification_service.decide_join_request failed")
