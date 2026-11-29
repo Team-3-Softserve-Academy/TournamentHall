@@ -27,6 +27,36 @@ alembic upgrade head
 python run.py         # http://127.0.0.1:5000
 ```
 
+## Demo data
+
+```bash
+python -m database.seed # from the repo root, after 'alembic upgrade head'
+```
+
+All demo accounts use the password "12345678"
+
+| Login | Role | House | Notes |
+|---|---|---|---|
+| `lord_eddard`, `lady_catelyn` | Lord | House Stark | two lords in one house |
+| `lord_tywin` | Lord | House Lannister | |
+| `lord_mace` | Lord | House Tyrell | |
+| `lord_doran` | Lord | House Martell | |
+| `lord_balon` | Lord | House Greyjoy | |
+| `knight_jory` | Knight | House Stark | |
+| `knight_jaime` | Knight | House Lannister | |
+| `knight_loras` | Knight | House Tyrell | |
+| `knight_oberyn` | Knight | House Martell | |
+| `knight_brienne` | Knight | — | no house |
+| `knight_barristan` | Knight | — | White Knight, stats visible to everyone |
+| `folk_hotpie`, `folk_gendry` | Common Folk | — | |
+
+To start from scratch (local development only; deletes all data, asks for confirmation):
+
+```bash
+python -m database.clear_data
+python -m database.seed
+```
+
 ## Project structure
 
 ```
