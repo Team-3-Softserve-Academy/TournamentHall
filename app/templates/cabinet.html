@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}My cabinet{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 640px;">
+  <div class="card">
+    <div class="card-body text-center">
+      {% if profile.role in ('Lord', 'Knight') %}
+        {% set default_avatar = url_for('static', filename='images/lord.png' if profile.role == 'Lord' else 'images/knight.png') %}
+        <img src="{{ profile.photo_url or default_avatar }}" alt="{{ profile.full_name }}" class="mb-3" style="max-width: 160px;"/>
+      {% endif %}
+      <h1 class="h3 mb-1">{{ profile.full_name }}</h1>
+      <p class="text-muted mb-0">
+        {{ 'Common Folk' if profile.role == 'CommonFolk' else profile.role }} · {{ profile.login }}
+      </p>
+    </div>
+
+    <ul class="list-group list-group-flush">
+      {% if profile.role in ('Lord', 'Knight') %}
+      <li class="list-group-item">
+        <strong>House:</strong>
+        {% if profile.house %}
+          {{ profile.house }}: <em>"{{ profile.house_motto }}"</em>
+        {% else %}
+          No house
+        {% endif %}
+      </li>
+      {% endif %}
+
+      {% if profile.role == 'Knight' %}
+      <li class="list-group-item">
+        <strong>Stats:</strong>
+        STR {{ profile.strength }} · DEX {{ profile.dexterity }} · PRO {{ profile.protection }}
+      </li>
+      <li class="list-group-item">
+        <strong>White Knight:</strong>
+        {{ 'Yes, your stats are visible to everyone' if profile.is_white_knight else 'No, your stats are hidden' }}
+      </li>
+      {% endif %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

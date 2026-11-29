@@ -29,3 +29,6 @@ class UserRepository():
         return self.session.execute(
             select(model).where(model.user_id == user.id)
         ).scalars().first()
+
+    def get_by_id(self, user_id):
+        return self.session.get(User, user_id)
