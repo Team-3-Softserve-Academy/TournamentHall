@@ -35,8 +35,11 @@
             <span class="role-pill">{{ entry.role|title }}</span>
         </div>
 
-        <div class="pedestal-house-box">
-          <div class="pedestal-house">{{ entry.house }}</div>
+          <div class="pedestal-house-box">
+            <div class="pedestal-house">{{ entry.house or 'No house' }}</div>
+          {% if entry.house_motto %}
+            <div class="pedestal-motto"><em>{{ entry.house_motto }}</em></div>
+          {% endif %}
         </div>
 
         <div class="pedestal-name-box">
@@ -53,7 +56,7 @@
                 </div>
             {% else %}
                 <p class="stats-restricted">
-                    Stats visible only to Lords and members of {{ entry.house }}
+                    {% if entry.house %}Stats visible only to Lords and members of {{ entry.house }}{% else %}Stats are hidden{% endif %}
                 </p>
             {% endif %}
         </div>
