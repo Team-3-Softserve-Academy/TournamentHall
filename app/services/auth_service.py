@@ -81,10 +81,10 @@ def register_user(data: dict):
 
                 if not house:
                     return None, "House cannot be empty."
-                if has_forbidden_chars(house):
+                if has_forbidden_chars(house.name):
                     return None, "Forbidden chars in house."
 
-                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=None)
+                profile = LordRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password, photo_url=None, house_id=house.id)
 
             elif role == "Knight":
                 choice = (data.get("house_id") or "").strip()

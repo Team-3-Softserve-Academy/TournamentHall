@@ -5,7 +5,7 @@ from flask_jwt_extended import jwt_required
 photo_bp = Blueprint("photo", __name__)
 
 @photo_bp.route("/photos/<path:key>", methods=["GET"])
-@jwt_required
+@jwt_required()
 def get_photo_by_key(key):
 
     photo_bytes, content_type = get_photo(key)

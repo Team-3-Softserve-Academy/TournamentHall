@@ -31,7 +31,8 @@ class ImageRepository:
 
         byte_image=None
         image_type=None
-
+        response = None
+        
         try:
             response=self.client.get_object(self.bucket_name, object_key)
             byte_image=response.read()
