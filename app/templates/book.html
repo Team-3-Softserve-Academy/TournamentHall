@@ -24,14 +24,21 @@
     {% endif %}
     
   </header>
+  {% if error_banner %}
+    <div class="alert alert-error" role="alert">{{ error_banner }}</div>
+  {% endif %}
 
   <section class="knights-grid" aria-label="Registered Lords and Knights">
     {% for entry in entries %}
-      {% set can_view_stats = entry.can_view_stats %}
+      {% set can_view_stats = entry.can_view_stats %} 
       <article class="knight-pedestal">
          {% set default_avatar = url_for('static', filename='images/lord.png' if entry.role|lower == 'lord' else 'images/knight.png') %}
        <div class="pedestal-photo">
-              <img src="{{ entry.photo_url or default_avatar }}" alt="{{ entry.full_name }}"/>
+            {% if entry.photo_url %}
+              <img src="{{ 'http://localhost:5000/photos/' ~ entry.photo_url }}" alt="{{ entry.full_name }}"/>
+            {% else %}
+              <img src="{{ default_avatar }}" alt="{{ entry.full_name }}"/>
+            {% endif %}
             <span class="role-pill">{{ entry.role|title }}</span>
         </div>
 

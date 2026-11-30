@@ -13,3 +13,5 @@ class Config:
 
     JWT_COOKIE_SECURE = False
     JWT_COOKIE_CSRF_PROTECT = False
+
+    MAX_CONTENT_LENGTH = 2 * 1024 * 1024

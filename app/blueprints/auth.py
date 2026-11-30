@@ -39,6 +39,7 @@ def register():
             form_data={"role": "Knight"})
 
     data = request.form.to_dict()
+    data["image"] = request.files['photo']
     user_data, err = register_user(data)
     if err:
         return render_template(

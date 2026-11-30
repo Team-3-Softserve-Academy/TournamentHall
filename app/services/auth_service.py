@@ -4,6 +4,7 @@ from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+from app.services.photo_service import save_photo
 
 
 def register_user(data: dict):
@@ -11,6 +12,9 @@ def register_user(data: dict):
     login = (data.get('login') or "").strip()
     password = data.get('password') or ""
     full_name = (data.get("full_name") or "").strip()
+    object_key = None
+    if (data.get('image')):
+        object_key, err = save_photo(data.get('image'))
 
     if not login or not password:
         return None, "Login and password are required."
@@ -48,7 +52,7 @@ def register_user(data: dict):
                 if has_forbidden_chars(house):
                     return None, "Forbidden chars in house."
 
-                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=None)
+                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=object_key)
 
             elif role == "Knight":
                 house = (data.get("house") or "").strip()
@@ -74,7 +78,7 @@ def register_user(data: dict):
                     protection=protection,
                     house=house,
                     motto=motto,
-                    photo_url=None,
+                    photo_url=object_key,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
                 )
