@@ -13,7 +13,7 @@ from sqlalchemy import text
 
 from database.models import DB_HOST, DB_NAME, Session
 
-TABLES = "users, lords, knights, commonfolks, houses"
+TABLES = "users, lords, knights, commonfolks, houses, login_ips, tournaments, tournament_entries"
 
 
 def clear_data():

@@ -5,6 +5,7 @@ Usage (from the repo root, after 'alembic upgrade head'):
     python -m database.seed
 """
 
+from datetime import datetime, timedelta, timezone
 from app.utils.validators import hash_password
 from database.models import Session
 from database.repositories.common_folk_repository import CommonFolkRepository
@@ -12,6 +13,7 @@ from database.repositories.user_repository import UserRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.house_repository import HouseRepository
+from database.repositories.tournament_repository import TournamentRepository
 
 DEMO_PASSWORD = "12345678"
 
@@ -46,8 +48,23 @@ COMMON_FOLK = [
     ("folk_gendry", "Gendry"),
 ]
 
+TOURNAMENTS = [
+    ("Tourney of the Hand", "lord_eddard", 7, "joust",
+     "A joust in honour of the new Hand of the King.",
+     ["knight_jory", "knight_jaime", "knight_loras", "knight_barristan"]),
+    ("Melee at Highgarden", "lord_mace", 14, "melee",
+     "Open melee in the gardens of Highgarden.",
+     ["knight_loras", "knight_brienne", "knight_oberyn"]),
+    ("Archery at Casterly Rock", "lord_tywin", 21, "archery",
+     "Archery contest under the Rock. No participants yet.",
+     []),
+    ("Tourney at Harrenhal", "lord_tywin", -3, "joust",
+     "A tourney that is already over.",
+     ["knight_jaime", "knight_barristan"]),
+]
+
 def seed():
-    houses_created, users_created, users_skipped = 0, 0, 0
+    houses_created, users_created, users_skipped, tournaments_created = 0, 0, 0, 0
     with Session.begin() as session:
         house_repo = HouseRepository(session)
         user_repo = UserRepository(session)
@@ -101,9 +118,25 @@ def seed():
             )
             users_created += 1
 
+        def profile_id(login):
+            return user_repo.get_profile(user_repo.get_by_login(login)).id
+
+        tournament_repo = TournamentRepository(session)
+        today = datetime.now(timezone.utc).date()
+        for name, lord_login, days, discipline, description, knight_logins in TOURNAMENTS:
+            if tournament_repo.get_by_name(name):
+                continue
+            tournament = tournament_repo.create(
+                profile_id(lord_login), name, today + timedelta(days=days), discipline, description,
+            )
+            for knight_login in knight_logins:
+                tournament_repo.add_entry(tournament.id, profile_id(knight_login))
+            tournaments_created += 1
+
     print(f"Houses: {houses_created} created, {len(HOUSES) - houses_created} already existed")
     print(f"Users:  {users_created} created, {users_skipped} already existed")
     print(f"All demo accounts use the password: {DEMO_PASSWORD}")
+    print(f"Tournaments: {tournaments_created} created, {len(TOURNAMENTS) - tournaments_created} already existed")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, CheckConstraint, text, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Date, Text, DateTime, ForeignKey, Boolean, CheckConstraint, text, UniqueConstraint
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from dotenv import load_dotenv
@@ -102,3 +102,35 @@ class CommonFolk(Base):
     full_name=Column(String(100), nullable=False)
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
+
+DISCIPLINES = ("joust", "melee", "archery")
+
+class Tournament(Base):
+    __tablename__="tournaments"
+    __table_args__ = (
+        CheckConstraint("discipline IN ('joust', 'melee', 'archery')", name="ck_tournaments_discipline"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    name=Column(String(100), nullable=False)
+    held_on=Column(Date, nullable=False)
+    discipline=Column(String(20), nullable=False)
+    description=Column(Text, nullable=False)
+    created_at=Column(DateTime, nullable=False)
+
+    lord_id=Column(ForeignKey("lords.id", name="fk_tournaments_lord_id"), nullable=False)
+    lord=relationship("Lord")
+    entries=relationship("TournamentEntry", order_by="TournamentEntry.id")
+
+class TournamentEntry(Base):
+    __tablename__="tournament_entries"
+    __table_args__ = (
+        UniqueConstraint("tournament_id", "knight_id", name="uq_tournament_entries_knight"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    tournament_id=Column(ForeignKey("tournaments.id", name="fk_tournament_entries_tournament_id"), nullable=False)
+    knight_id=Column(ForeignKey("knights.id", name="fk_tournament_entries_knight_id"), nullable=False)
+    created_at=Column(DateTime, nullable=False)
+
+    knight=relationship("Knight")
