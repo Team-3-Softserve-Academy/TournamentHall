@@ -22,6 +22,9 @@
         <strong>House:</strong>
         {% if profile.house %}
           {{ profile.house }}: <em>"{{ profile.house_motto }}"</em>
+          {% if profile.house_status == 'pending' %}
+            <br><small class="text-muted">Request pending since {{ profile.house_requested_at }}</small>
+          {% endif %}
         {% else %}
           No house
         {% endif %}
@@ -39,6 +42,45 @@
       </li>
       {% endif %}
     </ul>
+
+    {% if profile.role == 'Lord' %}
+    <div class="card-body border-top">
+      <h2 class="h5">Join requests</h2>
+      {% if profile.join_requests %}
+        <ul class="list-group">
+          {% for req in profile.join_requests %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ req.full_name }} <small class="text-muted">since {{ req.requested_at }}</small></span>
+            <form method="POST" action="{{ url_for('cabinet.join_request', knight_id=req.knight_id) }}" class="d-flex gap-1">
+              <button name="decision" value="approve" class="btn btn-sm btn-success">Approve</button>
+              <button name="decision" value="decline" class="btn btn-sm btn-outline-secondary">Decline</button>
+              <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Reject as impostor</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No pending requests.</p>
+      {% endif %}
+    </div>
+    <div class="card-body border-top">
+      <h2 class="h5">Sent to the Wall by you</h2>
+      {% if profile.exiled %}
+        <ul class="list-group">
+          {% for knight in profile.exiled %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ knight.full_name }}</span>
+            <form method="POST" action="{{ url_for('cabinet.return_knight', knight_id=knight.knight_id) }}">
+              <button class="btn btn-sm btn-outline-primary">Return</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">Nobody.</p>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

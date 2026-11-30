@@ -34,11 +34,7 @@
       <article class="knight-pedestal">
          {% set default_avatar = url_for('static', filename='images/lord.png' if entry.role|lower == 'lord' else 'images/knight.png') %}
        <div class="pedestal-photo">
-            {% if entry.photo_url %}
-              <img src="{{ 'http://localhost:5000/photos/' ~ entry.photo_url }}" alt="{{ entry.full_name }}"/>
-            {% else %}
-              <img src="{{ default_avatar }}" alt="{{ entry.full_name }}"/>
-            {% endif %}
+            <img src="{{ entry.photo_url or default_avatar }}" alt="{{ entry.full_name }}"/>
             <span class="role-pill">{{ entry.role|title }}</span>
         </div>
 

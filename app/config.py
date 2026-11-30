@@ -16,3 +16,6 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
 
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
+    WALL_EXEMPT_IPS = {
+        ip.strip() for ip in os.getenv("WALL_EXEMPT_IPS", "127.0.0.1").split(",") if ip.strip()
+    }

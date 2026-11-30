@@ -11,13 +11,13 @@ class ImageRepository:
 
     def __init__(self):
 
-        load_dotenv("garage/.env.garage")
+        load_dotenv()
 
-        access_key=os.getenv("GARAGE_DEFAULT_ACCESS_KEY")
-        secret_key=os.getenv("GARAGE_DEFAULT_SECRET_KEY")
-        endpoint=os.getenv("GARAGE_DEFAULT_ENDPOINT_URL")
-        region=os.getenv("GARAGE_DEFAULT_REGION", "garage")
-        self.bucket_name=os.getenv("GARAGE_DEFAULT_BUCKET")
+        access_key=os.getenv("GARAGE_ACCESS_KEY")
+        secret_key=os.getenv("GARAGE_SECRET_KEY")
+        endpoint=os.getenv("GARAGE_ENDPOINT_URL")
+        region=os.getenv("GARAGE_REGION", "garage")
+        self.bucket_name=os.getenv("GARAGE_BUCKET")
 
         self.client = minio.Minio(
             endpoint,
@@ -35,13 +35,17 @@ class ImageRepository:
         try:
             response=self.client.get_object(self.bucket_name, object_key)
             byte_image=response.read()
-            image_type=response.headers["content-type"].split("/")[1]
+            image_type=response.headers["content-type"]
 
             logger.info(f"Object retrieved successfully: bucket={self.bucket_name}, object={object_key}")
             return byte_image, image_type
         except S3Error as e:
             logger.exception(f"Exception retrieving object with key={object_key} from bucket={self.bucket_name}: code={e.code}, message={e.message}")
             return None, f"Photo with the key={object_key} is not found"
+        finally:
+            if response is not None:
+                response.close()
+                response.release_conn()
 
     def putImageByURL(self, byte_image, image_type, object_key):
 

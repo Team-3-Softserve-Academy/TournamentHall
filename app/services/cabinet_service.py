@@ -1,7 +1,8 @@
 import logging
 from app.services import GENERIC_ERROR
-from database.models import Session, User
+from database.models import Session
 from database.repositories.user_repository import UserRepository
+from database.repositories.knight_repository import KnightRepository
 
 logger = logging.getLogger(__name__)
 
@@ -30,11 +31,31 @@ def get_cabinet(user_id):
                 data["house"] = profile.house.name if profile.house else None
                 data["house_motto"] = profile.house.motto if profile.house else None
 
+            if user.role == "Lord":
+                data["join_requests"] = [
+                    {
+                        "knight_id": knight.id,
+                        "full_name": knight.full_name,
+                        "requested_at": knight.house_requested_at.strftime("%Y-%m-%d %H:%M UTC"),
+                    }
+                    for knight in KnightRepository(session).get_pending_by_house(profile.house_id)
+                ]
+                data["exiled"] = [
+                    {"knight_id": knight.id, "full_name": knight.full_name}
+                    for knight in KnightRepository(session).get_exiled_by(profile.id)
+                ]
+
             if user.role == "Knight":
                 data["strength"] = profile.strength
                 data["dexterity"] = profile.dexterity
                 data["protection"] = profile.protection
                 data["is_white_knight"] = bool(profile.is_white_knight)
+                data["house_status"] = "member" if profile.is_member else (
+                    "pending" if profile.is_pending else None
+                )
+                data["house_requested_at"] = (
+                    profile.house_requested_at.strftime("%Y-%m-%d %H:%M UTC") if profile.house_requested_at else None
+                )
 
             return data, None
 

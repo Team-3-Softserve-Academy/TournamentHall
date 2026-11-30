@@ -50,6 +50,8 @@ All demo accounts use the password "12345678"
 | `knight_barristan` | Knight | — | White Knight, stats visible to everyone |
 | `folk_hotpie`, `folk_gendry` | Common Folk | — | |
 
+The seed also creates four tournaments (one already over) with enrolled knights.
+
 To start from scratch (local development only; deletes all data, asks for confirmation):
 
 ```bash

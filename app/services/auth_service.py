@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 from app.services import GENERIC_ERROR
 from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats, verify_password, validate_password
 from database.models import Session
@@ -8,6 +9,7 @@ from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
 from app.services.photo_service import save_photo
 from database.repositories.house_repository import HouseRepository
+from database.repositories.login_ip_repository import LoginIpRepository
 
 logger = logging.getLogger(__name__)
 
@@ -39,9 +41,6 @@ def register_user(data: dict):
     login = (data.get('login') or "").strip()
     password = data.get('password') or ""
     full_name = (data.get("full_name") or "").strip()
-    object_key = None
-    if (data.get('image')):
-        object_key, err = save_photo(data.get('image'))
 
     if not login or not password:
         return None, "Login and password are required."
@@ -85,8 +84,7 @@ def register_user(data: dict):
                 if has_forbidden_chars(house):
                     return None, "Forbidden chars in house."
 
-                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=object_key)
-                profile = LordRepository(session).create(full_name=full_name, house_id=house.id, login=login, password_hash=hashed_password, photo_url=None)
+                profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=None)
 
             elif role == "Knight":
                 choice = (data.get("house_id") or "").strip()
@@ -102,19 +100,20 @@ def register_user(data: dict):
                 if err:
                     return None, err
                 strength, dexterity, protection = stats
+
+                requested_at = datetime.now(timezone.utc).replace(tzinfo=None) if house_id else None
+
                 profile = KnightRepository(session).create(
                     full_name=full_name,
                     login=login,
                     strength=strength,
                     dexterity=dexterity,
                     protection=protection,
-                    house=house,
-                    motto=motto,
-                    photo_url=object_key,
-                    house_id=house_id,
                     photo_url=None,
+                    house_id=house_id,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
+                    house_requested_at=requested_at,
                 )
 
             return {"user_id": profile.user_id, "profile_id": profile.id, "login": login, "role": role}, None
@@ -149,8 +148,19 @@ def authenticate_user(login, password):
                 "profile_id": profile.id,
                 "login": user.login,
                 "role": user.role,
+                "exiled": user.is_exiled,
             }, None
 
     except Exception:
         logger.exception("auth_service.authenticate_user failed")
         return None, GENERIC_ERROR
+
+
+def record_login_ip(user_id, ip):
+    if not ip:
+        return
+    try:
+        with Session.begin() as session:
+            LoginIpRepository(session).record(user_id=user_id, ip=ip)
+    except Exception:
+        logger.exception("auth_service.record_login_ip failed")
