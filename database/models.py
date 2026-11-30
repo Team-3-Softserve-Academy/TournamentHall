@@ -53,6 +53,7 @@ class Knight(Base):
         CheckConstraint("strength BETWEEN 1 AND 20", name="ck_knights_strength"),
         CheckConstraint("dexterity BETWEEN 1 AND 20", name="ck_knights_dexterity"),
         CheckConstraint("protection BETWEEN 1 AND 20", name="ck_knights_protection"),
+        CheckConstraint("house_requested_at IS NULL OR house_id IS NOT NULL", name="ck_knights_request_has_house"),
     )
 
     id=Column(Integer, primary_key=True)
@@ -60,6 +61,7 @@ class Knight(Base):
     photo_url=Column(String(250))
     house_id=Column(ForeignKey("houses.id"))
     house=relationship("House")
+    house_requested_at=Column(DateTime)
     strength=Column(Integer, nullable=False)
     dexterity=Column(Integer, nullable=False)
     protection=Column(Integer, nullable=False)
@@ -68,6 +70,14 @@ class Knight(Base):
     is_white_knight=Column(Boolean, nullable=False, default=False, server_default=text("false"))
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
+
+    @property
+    def is_pending(self):
+        return self.house_id is not None and self.house_requested_at is not None
+
+    @property
+    def is_member(self):
+        return self.house_id is not None and self.house_requested_at is None
   
 class CommonFolk(Base):
     __tablename__="commonfolks"
