@@ -32,3 +32,12 @@ class UserRepository():
 
     def get_by_id(self, user_id):
         return self.session.get(User, user_id)
+
+    def exile(self, user_id, lord_id):
+        user = self.get_by_id(user_id)
+        user.exiled_by = lord_id
+        self.session.flush()
+
+    def release(self, user):
+        user.exiled_by = None
+        self.session.flush()

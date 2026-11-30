@@ -15,3 +15,7 @@ class Config:
     JWT_COOKIE_CSRF_PROTECT = False
     JWT_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SAMESITE = "Lax"
+
+    WALL_EXEMPT_IPS = {
+        ip.strip() for ip in os.getenv("WALL_EXEMPT_IPS", "127.0.0.1").split(",") if ip.strip()
+    }

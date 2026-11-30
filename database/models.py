@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, CheckConstraint, text
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, CheckConstraint, text, UniqueConstraint
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from dotenv import load_dotenv
@@ -28,6 +28,22 @@ class User(Base):
     login=Column(String(100), unique=True, nullable=False)
     password_hash=Column(String(255), nullable=False)
     role=Column(String(20), nullable=False)
+    exiled_by=Column(ForeignKey("lords.id", name="fk_users_exiled_by", use_alter=True))
+
+    @property
+    def is_exiled(self):
+        return self.exiled_by is not None
+
+class LoginIp(Base):
+    __tablename__="login_ips"
+    __table_args__ = (
+        UniqueConstraint("user_id", "ip", name="uq_login_ips_user_ip"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    user_id=Column(ForeignKey("users.id", name="fk_login_ips_user_id"), nullable=False)
+    ip=Column(String(100), nullable=False, index=True)
+    last_seen_at=Column(DateTime, nullable=False)
 
 class House(Base):
     __tablename__="houses"
