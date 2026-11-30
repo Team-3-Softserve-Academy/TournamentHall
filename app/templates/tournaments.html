@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Tournaments{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <h1 class="h3 mb-4">Tournaments</h1>
+
+  {% if error_banner %}
+    <div class="alert alert-danger" role="alert">{{ error_banner }}</div>
+  {% endif %}
+
+  {% if current_user.role == 'Lord' %}
+  <div class="card mb-4">
+    <div class="card-body">
+      <h2 class="h5">Proclaim a tournament</h2>
+      <form method="POST" action="{{ url_for('tournaments.create') }}">
+        <div class="mb-2">
+          <label class="form-label" for="name">Name</label>
+          <input class="form-control" id="name" name="name" maxlength="100" required value="{{ form_data.name or '' }}">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col">
+            <label class="form-label" for="held_on">Date</label>
+            <input class="form-control" id="held_on" name="held_on" type="date" min="{{ today }}" required value="{{ form_data.held_on or '' }}">
+          </div>
+          <div class="col">
+            <label class="form-label" for="discipline">Discipline</label>
+            <select class="form-select" id="discipline" name="discipline" required>
+              {% for d in disciplines %}
+                <option value="{{ d }}" {% if form_data.discipline == d %}selected{% endif %}>{{ d|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="description">Description</label>
+          <textarea class="form-control" id="description" name="description" rows="3" maxlength="1000" required>{{ form_data.description or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Proclaim</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if tournaments %}
+    <div class="list-group">
+      {% for t in tournaments %}
+      <a href="{{ url_for('tournaments.tournament', tournament_id=t.id) }}" class="list-group-item list-group-item-action {% if t.is_past %}text-muted{% endif %}">
+        <div class="d-flex justify-content-between">
+          <strong>{{ t.name }}</strong>
+          <span>{{ t.held_on }}{% if t.is_past %} · past{% endif %}</span>
+        </div>
+        <small>{{ t.discipline|capitalize }} · proclaimed by {{ t.lord }}, {{ t.house }} · {{ t.participants_count }} participant(s)</small>
+      </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">No tournaments yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
