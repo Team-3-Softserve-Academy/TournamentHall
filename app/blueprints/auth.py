@@ -7,18 +7,13 @@ from flask_jwt_extended import (
     verify_jwt_in_request,
 )
 from app.services.auth_service import register_user, authenticate_user
+from app.services.house_service import get_all_houses
 
 auth_bp = Blueprint("auth", __name__)
 
-
-HOUSES = [
-    {"name": "House Vance"},
-    {"name": "House Corbray"},
-    {"name": "House Hightower"},
-    {"name": "House Tarly"},
-    {"name": "House Blackwood"},
-]
-
+def _houses():
+    houses, _ = get_all_houses()
+    return houses or []
 
 def _is_logged_in():
     try:
@@ -34,7 +29,7 @@ def register():
             return redirect(url_for("index"))
         return render_template(
             "register.html",
-            houses=HOUSES,
+            houses=_houses(),
             errors={},
             form_data={"role": "Knight"})
 
@@ -44,7 +39,7 @@ def register():
     if err:
         return render_template(
             "register.html",
-            houses=HOUSES,
+            houses=_houses(),
             errors={},
             form_data=data,
             error_banner=err,

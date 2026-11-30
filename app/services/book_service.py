@@ -1,6 +1,10 @@
+import logging
+from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
+
+logger = logging.getLogger(__name__)
 
 def get_all_lords():
     try:
@@ -11,34 +15,36 @@ def get_all_lords():
                     "id": lord.id,
                     "role": "Lord",
                     "full_name": lord.full_name,
-                    "house": lord.house,
+                    "house": lord.house.name,
+                    "house_motto": lord.house.motto,
                     "photo_url": lord.photo_url,
                 }
                 for lord in lords
             ], None
 
-    except Exception as ex:
-        return None, f"Database Error: {ex}"
+    except Exception:
+        logger.exception("book_service.get_all_lords failed")
+        return None, GENERIC_ERROR
 
 
-def _get_viewer_house(session, role, profile_id):
+def _get_viewer_house_id(session, role, profile_id):
     if profile_id is None:
         return None
 
     if role == "Knight":
         viewer = KnightRepository(session).get_by_id(int(profile_id))
-        return viewer.house if (viewer and viewer.house) else None
+        return viewer.house_id if viewer else None
 
     if role == "Lord":
         viewer = LordRepository(session).get_by_id(int(profile_id))
-        return viewer.house if (viewer and viewer.house) else None
+        return viewer.house_id if viewer else None
 
     return None
 
 def get_all_knights(current_role, current_profile_id, unlocked_id=None):
     try:
         with Session() as session:
-            viewer_house = _get_viewer_house(session, current_role, current_profile_id)
+            viewer_house_id = _get_viewer_house_id(session, current_role, current_profile_id)
             knights = KnightRepository(session).get_all()
 
             result = []
@@ -49,9 +55,8 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                     and knight.id == int(current_profile_id)
                 )
                 is_same_house = (
-                    viewer_house is not None
-                    and knight.house is not None
-                    and viewer_house == knight.house
+                    viewer_house_id is not None
+                    and knight.house_id == viewer_house_id
                 )
                 can_view_stats = (
                         is_owner
@@ -64,8 +69,8 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                     "id": knight.id,
                     "role": "Knight",
                     "full_name": knight.full_name,
-                    "house": knight.house,
-                    "motto": knight.motto,
+                    "house": knight.house.name if knight.house else None,
+                    "house_motto": knight.house.motto if knight.house else None,
                     "photo_url": knight.photo_url,
                     "is_white_knight": bool(knight.is_white_knight),
                     "can_view_stats": can_view_stats,
@@ -76,5 +81,6 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
 
             return result, None
 
-    except Exception as ex:
-        return None, f"Database Error: {ex}"
+    except Exception:
+        logger.exception("book_service.get_all_knights failed")
+        return None, GENERIC_ERROR

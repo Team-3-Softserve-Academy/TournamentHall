@@ -23,7 +23,6 @@
   {% endif %}
 
   <form method="POST" action="{{ url_for('auth.login') }}">
-    {% if csrf_token %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />{% endif %}
 
     <div class="form-section">
       <h2 class="section-label">YOUR CREDENTIALS</h2>

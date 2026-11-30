@@ -1,6 +1,8 @@
 from database.models import Knight, CommonFolk, Lord, User
 from sqlalchemy import select
 
+PROFILE_MODELS = {"Lord": Lord, "Knight": Knight, "CommonFolk": CommonFolk}
+
 class UserRepository():
     def __init__(self, session):
         self.session=session
@@ -17,23 +19,16 @@ class UserRepository():
 
         return is_user_exists
 
-    def get_data_by_credentials(self, user_login, user_password_hash):
+    def get_by_login(self, login):
+        return self.session.execute(
+            select(User).where(User.login==login)
+        ).scalars().first()
 
-        role_data=self.session.execute(
-            select(Lord, Knight, CommonFolk). \
-            select_from(User). \
-            outerjoin(Lord, Lord.user_id==User.id). \
-            outerjoin(Knight, Knight.user_id==User.id). \
-            outerjoin(CommonFolk, CommonFolk.user_id==User.id). \
-            where(User.login==user_login, User.password_hash==user_password_hash)
-        ).first()
+    def get_profile(self, user):
+        model = PROFILE_MODELS[user.role]
+        return self.session.execute(
+            select(model).where(model.user_id == user.id)
+        ).scalars().first()
 
-        if(role_data==None):
-            return None
-
-        target_data=None
-        for data in role_data:
-            if data != None:
-                target_data=data
-
-        return target_data
+    def get_by_id(self, user_id):
+        return self.session.get(User, user_id)

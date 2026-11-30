@@ -26,10 +26,6 @@
     {% endif %}
 
     <form method="POST" action="{{ url_for('auth.register') }}" enctype="multipart/form-data" id="register-form">
-        {% if csrf_token %}
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
-        {% endif %}
-
         <!-- ROLE -->
         <div class="form-section">
             <h2 class="section-label">CHOOSE YOUR ROLE</h2>
@@ -107,23 +103,28 @@
                 </div>
 
                 <div class="field-group {% if errors.get('house') %}has-error{% endif %}">
-                    <label for="house" class="field-label">House</label>
+                    <label for="house_id" class="field-label">House</label>
 
-                    <select id="house" name="house" class="field-input field-select">
-                        <option value="" disabled {% if not form_data.get('house') %}selected{% endif %}>
-                            Choose your house
-                        </option>
-
+                    <select id="house_id" name="house_id" class="field-input field-select">
+                        <option value="" data-empty-option>No house</option>
                         {% for house in houses %}
-                        <option value="{{ house.name }}" {% if form_data.get('house') == house.name %}selected{% endif %}>
+                        <option value="{{ house.id }}" {% if form_data.get('house_id') == house.id|string %}selected{% endif %}>
                             {{ house.name }}
                         </option>
                         {% endfor %}
+                        <option value="new" data-lord-only {% if form_data.get('house_id') == 'new' %}selected{% endif %}>+ Create new house</option>
                     </select>
+                </div>
 
-                    {% if errors.get('house') %}
-                    <p class="field-error">{{ errors['house'] }}</p>
-                    {% endif %}
+                <div id="new-house-fields" style="display: none;">
+                    <div class="field-group">
+                        <label for="new_house_name" class="field-label">House name</label>
+                        <input id="new_house_name" name="new_house_name" type="text" class="field-input" maxlength="100" placeholder="House Stark" value="{{ form_data.get('new_house_name', '') }}"/>
+                    </div>
+                    <div class="field-group">
+                        <label for="new_house_motto" class="field-label">House motto</label>
+                        <input id="new_house_motto" name="new_house_motto" type="text" class="field-input" maxlength="200" placeholder="Winter is coming" value="{{ form_data.get('new_house_motto', '') }}"/>
+                    </div>
                 </div>
             </div>
         </div>
@@ -169,4 +170,8 @@
         </footer>
     </form>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
 {% endblock %}

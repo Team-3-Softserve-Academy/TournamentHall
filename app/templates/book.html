@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Book of Knights{% endblock %}
+{% block title %}Book of {{ 'Knights' if role == 'Knight' else 'Lords' }}{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/book.css') }}" />
 {% endblock %}
@@ -42,8 +42,11 @@
             <span class="role-pill">{{ entry.role|title }}</span>
         </div>
 
-        <div class="pedestal-house-box">
-          <div class="pedestal-house">{{ entry.house }}</div>
+          <div class="pedestal-house-box">
+            <div class="pedestal-house">{{ entry.house or 'No house' }}</div>
+          {% if entry.house_motto %}
+            <div class="pedestal-motto"><em>{{ entry.house_motto }}</em></div>
+          {% endif %}
         </div>
 
         <div class="pedestal-name-box">
@@ -60,7 +63,7 @@
                 </div>
             {% else %}
                 <p class="stats-restricted">
-                    Stats visible only to Lords and members of {{ entry.house }}
+                    {% if entry.house %}Stats visible only to Lords and members of {{ entry.house }}{% else %}Stats are hidden{% endif %}
                 </p>
             {% endif %}
         </div>
@@ -78,10 +81,6 @@
       <form method="POST"
             action="{{ url_for('knight_key.spy_knight', target_knight_id=entry.id) }}"
             class="gossip-password-form">
-
-        {% if csrf_token %}
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {% endif %}
 
         <label for="gossip-password-{{ entry.id }}">
           Enter Gossip password

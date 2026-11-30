@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, CheckConstraint, text
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import sessionmaker, declarative_base, relationship
 from dotenv import load_dotenv
 import os
 
@@ -14,7 +14,7 @@ DB_NAME=os.getenv("DB_NAME")
 
 DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, hide_parameters=True)
 Base=declarative_base()
 Session=sessionmaker(engine)
 
@@ -26,8 +26,15 @@ class User(Base):
 
     id=Column(Integer, primary_key=True)
     login=Column(String(100), unique=True, nullable=False)
-    password_hash=Column(String(100), nullable=False)
+    password_hash=Column(String(255), nullable=False)
     role=Column(String(20), nullable=False)
+
+class House(Base):
+    __tablename__="houses"
+
+    id=Column(Integer, primary_key=True)
+    name=Column(String(100), nullable=False, unique=True)
+    motto=Column(String(200), nullable=False)
 
 class Lord(Base):
     __tablename__="lords"
@@ -35,7 +42,8 @@ class Lord(Base):
     id=Column(Integer, primary_key=True)
     full_name=Column(String(100), nullable=False)
     photo_url=Column(String(250))
-    house=Column(String(100), nullable=False)
+    house_id=Column(ForeignKey("houses.id"), nullable=False)
+    house=relationship("House")
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
 
@@ -50,8 +58,8 @@ class Knight(Base):
     id=Column(Integer, primary_key=True)
     full_name=Column(String(100), nullable=False)
     photo_url=Column(String(250))
-    house=Column(String(100))
-    motto=Column(String(200))
+    house_id=Column(ForeignKey("houses.id"))
+    house=relationship("House")
     strength=Column(Integer, nullable=False)
     dexterity=Column(Integer, nullable=False)
     protection=Column(Integer, nullable=False)

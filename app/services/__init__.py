@@ -1,0 +1,1 @@
+GENERIC_ERROR = "Something went wrong. Please try again."

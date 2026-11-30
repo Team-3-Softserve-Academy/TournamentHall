@@ -1,11 +1,38 @@
-from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats
+import logging
+from app.services import GENERIC_ERROR
+from app.utils.validators import has_forbidden_chars, hash_password, parse_knight_stats, verify_password, validate_password
 from database.models import Session
 from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
 from app.services.photo_service import save_photo
+from database.repositories.house_repository import HouseRepository
 
+logger = logging.getLogger(__name__)
+
+
+def _resolve_lord_house(house_repo, data):
+    choice = (data.get("house_id") or "").strip()
+
+    if choice == "new":
+        name = (data.get("new_house_name") or "").strip()
+        motto = (data.get("new_house_motto") or "").strip()
+
+        if not name or not motto:
+            return None, "House name and motto are required."
+        if has_forbidden_chars(name) or has_forbidden_chars(motto):
+            return None, "Forbidden chars in house name or motto."
+        if house_repo.get_by_name(name):
+            return None, "House already exists. Choose it from the list."
+        return house_repo.create(name, motto), None
+
+    if choice.isdigit():
+        house = house_repo.get_by_id(int(choice))
+        if house:
+            return house, None
+
+    return None, "Choose an existing house or create a new one."
 
 def register_user(data: dict):
     role = (data.get('role') or "").strip()
@@ -22,8 +49,12 @@ def register_user(data: dict):
     if role not in ("Lord", "Knight", "CommonFolk"):
         return None, "Role must be Lord or Knight or CommonFolk."
 
-    if has_forbidden_chars(login) or has_forbidden_chars(password):
-        return None, "Forbidden chars in entry fields."
+    if has_forbidden_chars(login):
+        return None, "Forbidden chars in login."
+
+    password_error = validate_password(password)
+    if password_error:
+        return None, password_error
 
     if not full_name:
         return None, "Full name cannot be empty."
@@ -45,7 +76,9 @@ def register_user(data: dict):
                 profile = CommonFolkRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password)
 
             elif role == "Lord":
-                house = (data.get("house") or "").strip()
+                house, err = _resolve_lord_house(HouseRepository(session), data)
+                if err:
+                    return None, err
 
                 if not house:
                     return None, "House cannot be empty."
@@ -53,18 +86,17 @@ def register_user(data: dict):
                     return None, "Forbidden chars in house."
 
                 profile = LordRepository(session).create(full_name=full_name, house=house, login=login, password_hash=hashed_password, photo_url=object_key)
+                profile = LordRepository(session).create(full_name=full_name, house_id=house.id, login=login, password_hash=hashed_password, photo_url=None)
 
             elif role == "Knight":
-                house = (data.get("house") or "").strip()
-                motto = (data.get("motto") or "").strip()
-                is_white_knight = (data.get("is_white_knight") == "on")
+                choice = (data.get("house_id") or "").strip()
+                house_id = None
+                if choice:
+                    if not choice.isdigit() or not HouseRepository(session).get_by_id(int(choice)):
+                        return None, "Choose an existing house."
+                    house_id = int(choice)
 
-                if not house:
-                    return None, "House cannot be empty."
-                if has_forbidden_chars(house):
-                    return None, "Forbidden chars in house."
-                if has_forbidden_chars(motto):
-                    return None, "Forbidden chars in motto."
+                is_white_knight = (data.get("is_white_knight") == "on")
 
                 stats, err = parse_knight_stats(data.get("strength"), data.get("dexterity"), data.get("protection"))
                 if err:
@@ -79,14 +111,17 @@ def register_user(data: dict):
                     house=house,
                     motto=motto,
                     photo_url=object_key,
+                    house_id=house_id,
+                    photo_url=None,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
                 )
 
             return {"user_id": profile.user_id, "profile_id": profile.id, "login": login, "role": role}, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("auth_service.register_user failed")
+        return None, GENERIC_ERROR
 
 
 def authenticate_user(login, password):
@@ -95,23 +130,27 @@ def authenticate_user(login, password):
     if not login or not password:
         return None, "Login and password are required."
 
-    if has_forbidden_chars(login) or has_forbidden_chars(password):
-        return None, "Forbidden chars in entry fields."
-
     try:
         with Session() as session:
-            hashed_password = hash_password(password)
-            profile = UserRepository(session).get_data_by_credentials(login, hashed_password)
+            user_repo = UserRepository(session)
+            user = user_repo.get_by_login(login)
+
+            if not user or not verify_password(user.password_hash, password):
+                return None, "Invalid login or password."
+
+            profile = user_repo.get_profile(user)
 
             if not profile:
-                return None, "User does not exist."
+                logger.error("User %s has no %s profile", user.id, user.role)
+                return None, GENERIC_ERROR
 
             return {
-                "user_id": profile.user_id,
+                "user_id": user.id,
                 "profile_id": profile.id,
-                "login": login,
-                "role": type(profile).__name__,
+                "login": user.login,
+                "role": user.role,
             }, None
 
-    except Exception as ex:
-        return None, f"Database error: {ex}"
+    except Exception:
+        logger.exception("auth_service.authenticate_user failed")
+        return None, GENERIC_ERROR
