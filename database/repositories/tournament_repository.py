@@ -57,3 +57,8 @@ class TournamentRepository:
     def remove_entry(self, entry):
         self.session.delete(entry)
         self.session.flush()
+
+    def get_by_name(self, name):
+        return self.session.execute(
+            select(Tournament).where(Tournament.name == name)
+        ).scalars().first()
