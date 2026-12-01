@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, url_for, request
+from flask import Flask, render_template, redirect, url_for, request, flash
 from flask_jwt_extended import JWTManager, verify_jwt_in_request, get_jwt, unset_jwt_cookies, get_jwt_identity
 from werkzeug.middleware.proxy_fix import ProxyFix
 from app.config import Config
@@ -94,6 +94,17 @@ def create_app():
             "role": claims.get("role"),
             }
         }
+
+    @app.template_global()
+    def photo_src(key, role):
+        if key:
+            return url_for("photo.get_photo_by_key", key=key)
+        return url_for("static", filename="images/lord.png" if role == "Lord" else "images/knight.png")
+
+    @app.errorhandler(413)
+    def file_too_large(e):
+        flash("Photo is too large (max 2 MB).", "error")
+        return redirect(request.referrer or url_for("index"))
 
     @app.route('/')
     def index():

@@ -154,16 +154,8 @@ body {
   text-decoration: none;
 }
 
-.auth-shell {
-  position: relative;
-}
-
 .auth-card {
   max-width: 540px;
-  min-width: 500px;
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%); 
-  margin-bottom: 15px;
+  margin: 0 auto 15px;
 }
 

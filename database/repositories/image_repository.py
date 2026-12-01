@@ -48,7 +48,7 @@ class ImageRepository:
                 response.close()
                 response.release_conn()
 
-    def putImageByURL(self, byte_image, image_type, object_key):
+    def putImageByURL(self, byte_image, content_type, object_key):
 
         try:
             response = self.client.put_object(
@@ -56,7 +56,7 @@ class ImageRepository:
                 object_key,
                 io.BytesIO(byte_image),
                 len(byte_image),
-                f"image/{image_type}"
+                content_type,
             )
             logger.info(f"Object uploaded successfully: bucket={self.bucket_name}, object={object_key}")
             return response.object_name, None
@@ -64,4 +64,4 @@ class ImageRepository:
             logger.exception(
                 f"Exception uploading object with key={e.object_name} to bucket={e.bucket_name}: code={e.code}, message={e.message}"
             )
-            return None, f"Error uploading photo with key='{object_key}' to bucket"
+            return None, f"Photo upload failed. Try again later."
