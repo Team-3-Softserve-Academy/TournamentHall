@@ -7,6 +7,7 @@ from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+from app.services.photo_service import save_photo
 from database.repositories.house_repository import HouseRepository
 from database.repositories.login_ip_repository import LoginIpRepository
 
@@ -78,7 +79,12 @@ def register_user(data: dict):
                 if err:
                     return None, err
 
-                profile = LordRepository(session).create(full_name=full_name, house_id=house.id, login=login, password_hash=hashed_password, photo_url=None)
+                if not house:
+                    return None, "House cannot be empty."
+                if has_forbidden_chars(house.name):
+                    return None, "Forbidden chars in house."
+
+                profile = LordRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password, photo_url=None, house_id=house.id)
 
             elif role == "Knight":
                 choice = (data.get("house_id") or "").strip()
@@ -103,8 +109,8 @@ def register_user(data: dict):
                     strength=strength,
                     dexterity=dexterity,
                     protection=protection,
-                    house_id=house_id,
                     photo_url=None,
+                    house_id=house_id,
                     password_hash=hashed_password,
                     is_white_knight=is_white_knight,
                     house_requested_at=requested_at,

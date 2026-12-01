@@ -5,11 +5,13 @@ from app.config import Config
 from app.blueprints.auth import auth_bp
 from app.blueprints.knight_key import knight_key_bp
 from app.blueprints.books import books_bp
+from app.blueprints.photo import photo_bp
 from app.blueprints.cabinet import cabinet_bp
 from app.blueprints.wall import wall_bp
 from app.blueprints.tournaments import tournaments_bp
 from app.services.wall_service import enforce_wall, is_ip_banned
 import logging
+
 
 jwt = JWTManager()
 
@@ -48,6 +50,7 @@ def create_app():
     app.register_blueprint(auth_bp)
     app.register_blueprint(knight_key_bp)
     app.register_blueprint(books_bp)
+    app.register_blueprint(photo_bp)
     app.register_blueprint(cabinet_bp)
     app.register_blueprint(wall_bp)
     app.register_blueprint(tournaments_bp)
