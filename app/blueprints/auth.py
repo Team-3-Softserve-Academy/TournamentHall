@@ -33,7 +33,7 @@ def register():
             form_data={"role": "Knight"})
 
     data = request.form.to_dict()
-    user_data, err = register_user(data)
+    user_data, err = register_user(data, request.files.get("photo"))
     if err:
         return render_template(
             "register.html",
