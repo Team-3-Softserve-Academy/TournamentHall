@@ -1,7 +1,5 @@
 from flask import Blueprint, request, render_template, redirect, url_for, make_response
 from flask_jwt_extended import (
-    create_access_token,
-    set_access_cookies,
     unset_jwt_cookies,
     get_jwt_identity,
     verify_jwt_in_request,
