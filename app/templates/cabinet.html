@@ -14,6 +14,7 @@
       <p class="text-muted mb-0">
         {{ 'Common Folk' if profile.role == 'CommonFolk' else profile.role }} · {{ profile.login }}
       </p>
+            <a href="{{ url_for('cabinet.edit') }}" class="btn btn-sm btn-outline-primary mt-3">Edit profile</a>
     </div>
 
     <ul class="list-group list-group-flush">

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 640px;">
+  <a href="{{ url_for('cabinet.cabinet') }}" class="d-inline-block mb-3">&larr; Back to cabinet</a>
+  <h1 class="h3 mb-4">Edit profile</h1>
+
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Profile</h2>
+    <form method="POST" action="{{ url_for('cabinet.edit_profile') }}">
+      <div class="mb-2">
+        <label class="form-label" for="full_name">Full name</label>
+        <input class="form-control" id="full_name" name="full_name" maxlength="100" required value="{{ profile.full_name }}">
+      </div>
+      {% if profile.role == 'Knight' %}
+      <div class="row g-2 mb-2">
+        {% for stat in ('strength', 'dexterity', 'protection') %}
+        <div class="col">
+          <label class="form-label" for="{{ stat }}">{{ stat|capitalize }}</label>
+          <input class="form-control" id="{{ stat }}" name="{{ stat }}" type="number" min="1" max="20" required value="{{ profile[stat] }}">
+        </div>
+        {% endfor %}
+      </div>
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="is_white_knight" name="is_white_knight" {% if profile.is_white_knight %}checked{% endif %}>
+        <label class="form-check-label" for="is_white_knight">White Knight (stats visible to everyone)</label>
+      </div>
+      {% endif %}
+      <button class="btn btn-primary">Save</button>
+    </form>
+  </div></div>
+
+  {% if profile.role in ('Lord', 'Knight') %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">House</h2>
+    <form method="POST" action="{{ url_for('cabinet.edit_house') }}">
+      <div class="mb-2">
+        <select class="form-select" name="house_id">
+          {% if profile.role == 'Knight' %}
+            <option value="" {% if not profile.house_id %}selected{% endif %}>No house</option>
+          {% endif %}
+          {% for house in houses %}
+            <option value="{{ house.id }}" {% if house.id == profile.house_id %}selected{% endif %}>{{ house.name }}</option>
+          {% endfor %}
+          {% if profile.role == 'Lord' %}
+            <option value="new">+ Create new house</option>
+          {% endif %}
+        </select>
+      </div>
+      {% if profile.role == 'Lord' %}
+      <p class="small text-muted mb-1">Only when creating a new house:</p>
+      <div class="row g-2 mb-2">
+        <div class="col"><input class="form-control" name="new_house_name" placeholder="House name" maxlength="100"></div>
+        <div class="col"><input class="form-control" name="new_house_motto" placeholder="Motto" maxlength="200"></div>
+      </div>
+      {% else %}
+      <p class="small text-muted mb-2">Choosing a house sends a new request; a lord of that house has to approve it within 24 hours.</p>
+      {% endif %}
+      <button class="btn btn-primary">Change house</button>
+    </form>
+  </div></div>
+  {% endif %}
+
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Login</h2>
+    <form method="POST" action="{{ url_for('cabinet.edit_login') }}">
+      <div class="mb-2">
+        <label class="form-label" for="login">New login</label>
+        <input class="form-control" id="login" name="login" maxlength="100" required value="{{ profile.login }}">
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="login_password">Current password</label>
+        <input class="form-control" id="login_password" name="current_password" type="password" required>
+      </div>
+      <button class="btn btn-primary">Change login</button>
+    </form>
+  </div></div>
+
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Password</h2>
+    <form method="POST" action="{{ url_for('cabinet.edit_password') }}">
+      <div class="mb-2"><input class="form-control" name="current_password" type="password" placeholder="Current password" required></div>
+      <div class="mb-2"><input class="form-control" name="new_password" type="password" placeholder="New password (8+ characters, a digit)" required></div>
+      <div class="mb-2"><input class="form-control" name="confirm_password" type="password" placeholder="Repeat new password" required></div>
+      <button class="btn btn-primary">Change password</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

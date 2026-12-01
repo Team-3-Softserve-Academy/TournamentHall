@@ -1,5 +1,5 @@
 from database.models import Lord, User
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 
 class LordRepository:
@@ -52,3 +52,8 @@ class LordRepository:
         return self.session.execute(
             select(Lord).where(Lord.house_id==house_id).order_by(Lord.id).limit(1)
         ).scalars().first()
+
+    def count_by_house(self, house_id):
+        return self.session.execute(
+            select(func.count()).select_from(Lord).where(Lord.house_id == house_id)
+        ).scalar_one()
