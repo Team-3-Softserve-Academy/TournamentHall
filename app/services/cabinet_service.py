@@ -28,6 +28,7 @@ def get_cabinet(user_id):
             }
 
             if user.role in ("Lord", "Knight"):
+                data["house_id"] = profile.house_id
                 data["house"] = profile.house.name if profile.house else None
                 data["house_motto"] = profile.house.motto if profile.house else None
 

@@ -8,6 +8,7 @@ from flask_jwt_extended import (
 )
 from app.services.auth_service import register_user, authenticate_user, record_login_ip
 from app.services.house_service import get_all_houses
+from app.utils.tokens import redirect_with_token
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -46,18 +47,7 @@ def register():
 
     record_login_ip(user_data["user_id"], request.remote_addr)
 
-    access_token = create_access_token(
-        identity=str(user_data["user_id"]),
-        additional_claims={
-            "role": user_data["role"],
-            "login": user_data["login"],
-            "profile_id": user_data["profile_id"],
-        }
-    )
-
-    response = make_response(redirect(url_for("index")))
-    set_access_cookies(response, access_token)
-    return response
+    return redirect_with_token(url_for("index"), user_data)
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -82,18 +72,7 @@ def login():
     if user_data["exiled"]:
         return redirect(url_for("wall.the_wall"))
 
-    access_token = create_access_token(
-        identity=str(user_data["user_id"]),
-        additional_claims={
-            "role": user_data["role"],
-            "login": user_data["login"],
-            "profile_id": user_data["profile_id"],
-        }
-    )
-
-    response = make_response(redirect(url_for("index")))
-    set_access_cookies(response, access_token)
-    return response
+    return redirect_with_token(url_for("index"), user_data)
 
 
 @auth_bp.route("/logout", methods=["POST"])
