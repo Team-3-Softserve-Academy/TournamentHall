@@ -25,7 +25,9 @@ class UserRepository():
         ).scalars().first()
 
     def get_profile(self, user):
-        model = PROFILE_MODELS[user.role]
+        model = PROFILE_MODELS.get(user.role)
+        if model is None:
+            return None
         return self.session.execute(
             select(model).where(model.user_id == user.id)
         ).scalars().first()
@@ -41,3 +43,9 @@ class UserRepository():
     def release(self, user):
         user.exiled_by = None
         self.session.flush()
+
+    def create_admin(self, login, password_hash):
+        user = User(login=login, password_hash=password_hash, role="Admin")
+        self.session.add(user)
+        self.session.flush()
+        return user

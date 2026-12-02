@@ -21,9 +21,9 @@ Session=sessionmaker(engine)
 class User(Base):
     __tablename__="users"
     __table_args__ = (
-        CheckConstraint("role IN ('Lord', 'Knight', 'CommonFolk')", name="ck_users_role"),
+        CheckConstraint("role IN ('Lord', 'Knight', 'CommonFolk', 'Admin')", name="ck_users_role"),
     )
-
+    
     id=Column(Integer, primary_key=True)
     login=Column(String(100), unique=True, nullable=False)
     password_hash=Column(String(255), nullable=False)
