@@ -59,6 +59,20 @@ python -m database.clear_data
 python -m database.seed
 ```
 
+## Admin
+
+The admin role can't be chosen at registration. Create an admin account from the repo root, after `alembic upgrade head`:
+
+```bash
+python -m database.create_admin
+```
+
+The command asks for a login and a password. The password is entered twice and follows the same rules as at registration. A login that's already taken is refused.
+
+The admin has no profile and doesn't appear in the Books. Their login in the header leads to `/admin` instead of the cabinet. Login and password can be changed on the Edit profile page.
+
+The admin recognizes new houses while fewer than three houses are recognized (added in a later ticket).
+
 ## Project structure
 
 ```

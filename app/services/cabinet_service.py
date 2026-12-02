@@ -15,6 +15,9 @@ def get_cabinet(user_id):
             if not user:
                 return None, "User not found."
 
+            if user.role == "Admin":
+                return {"login": user.login, "role": user.role}, None
+
             profile = user_repo.get_profile(user)
             if not profile:
                 logger.error("User %s has no %s profile", user.id, user.role)

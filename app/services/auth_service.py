@@ -143,13 +143,13 @@ def authenticate_user(login, password):
 
             profile = user_repo.get_profile(user)
 
-            if not profile:
+            if not profile and user.role != "Admin":
                 logger.error("User %s has no %s profile", user.id, user.role)
                 return None, GENERIC_ERROR
 
             return {
                 "user_id": user.id,
-                "profile_id": profile.id,
+                "profile_id": profile.id if profile else None,
                 "login": user.login,
                 "role": user.role,
                 "exiled": user.is_exiled,

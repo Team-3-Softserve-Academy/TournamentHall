@@ -33,7 +33,7 @@ def change_login(user_id, new_login, current_password):
     try:
         with Session.begin() as session:
             user_repo, user, profile = _load(session, user_id)
-            if not profile:
+            if not user:
                 return None, GENERIC_ERROR
             if not verify_password(user.password_hash, current_password or ""):
                 return None, "Current password is wrong."
@@ -42,7 +42,7 @@ def change_login(user_id, new_login, current_password):
             if user_repo.is_user(new_login):
                 return None, "This login is already taken."
             user.login = new_login
-            return {"user_id": user.id, "profile_id": profile.id, "login": user.login, "role": user.role}, None
+            return {"user_id": user.id, "profile_id": profile.id if profile else None, "login": user.login, "role": user.role}, None
     except Exception:
         logger.exception("profile_service.change_login failed")
         return None, GENERIC_ERROR
