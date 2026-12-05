@@ -27,7 +27,7 @@
           <a href="{{ url_for('tournaments.tournaments') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('tournaments.') %}active{% endif %}">Tournaments</a>
           <a href="{{ url_for('books.book_of_knights') }}" class="nav-link {% if request.endpoint == 'books.book_of_knights' %}active{% endif %}">Book of Knights</a>
           <a href="{{ url_for('books.book_of_lords') }}" class="nav-link {% if request.endpoint == 'books.book_of_lords' %}active{% endif %}">Book of Lords</a>
-          <a href="{{ url_for('cabinet.cabinet') }}" class="nav-link nav-user {% if request.endpoint == 'cabinet.cabinet' %}active{% endif %}">{{ current_user.login }}</a>
+          <a href="{{ url_for('admin.dashboard') if current_user.role == 'Admin' else url_for('cabinet.cabinet') }}" class="nav-link nav-user {% if request.endpoint in ('cabinet.cabinet', 'admin.dashboard') %}active{% endif %}">{{ 'Admin' if current_user.role == 'Admin' else current_user.login }}</a>
           <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
             <button type="submit" class="nav-link btn btn-link p-0">Sign out</button>
           </form>

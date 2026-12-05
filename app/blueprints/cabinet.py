@@ -12,6 +12,8 @@ cabinet_bp = Blueprint('cabinet', __name__)
 @cabinet_bp.route('/cabinet', methods=['GET'])
 @jwt_required()
 def cabinet():
+    if get_jwt().get("role") == "Admin":
+        return redirect(url_for('admin.dashboard'))
     data, err = get_cabinet(get_jwt_identity())
     if err is not None:
         abort(500)
