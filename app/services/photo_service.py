@@ -1,25 +1,33 @@
-
-from database.repositories.image_repository import ImageRepository
+import logging
+import os
 import uuid
+from database.repositories.image_repository import ImageRepository
+
+logger = logging.getLogger(__name__)
+
+CONTENT_TYPES = {"png": "image/png", "jpg": "image/jpeg", "jpeg": "image/jpeg", "webp": "image/webp"}
+
+
+def has_photo(file_storage):
+    return bool(file_storage and file_storage.filename)
 
 
 def save_photo(file_storage):
-    if not "." in file_storage.filename:
-        return None, "File without extension"
-    extension = file_storage.filename.rsplit(".", 1)[1].lower()
-    allowed_extensions = ["png", "jpg", "jpeg", "webp"]
-    if extension not in allowed_extensions:
-        return None, "Unsupported image format"
-    object_key = f"tournaments/{uuid.uuid4()}.{extension}"
-    image_bytes = file_storage.read()
-
-    image_repo = ImageRepository()
-    key, err = image_repo.putImageByURL(image_bytes, extension, object_key)
-    return key, err
+    extension = os.path.splitext(file_storage.filename)[1].lstrip(".").lower()
+    if extension not in CONTENT_TYPES:
+        return None, "Photo must be PNG, JPG or WEBP."
+    object_key = f"photos/{uuid.uuid4()}.{extension}"
+    try:
+        return ImageRepository().putImageByURL(file_storage.read(), CONTENT_TYPES[extension], object_key)
+    except Exception:
+        logger.exception("photo_service.save_photo failed")
+        return None, "Photo upload failed. Try again later."
 
 def get_photo(key):
-    image_repo = ImageRepository()
-    byte_image, image_type = image_repo.getImageByURL(key)
-    return byte_image, image_type
+    try:
+        return ImageRepository().getImageByURL(key)
+    except Exception:
+        logger.exception("photo_service.get_photo failed")
+        return None, None
 
        

@@ -7,7 +7,7 @@ from database.repositories.common_folk_repository import CommonFolkRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
-from app.services.photo_service import save_photo
+from app.services.photo_service import has_photo, save_photo
 from database.repositories.house_repository import HouseRepository
 from database.repositories.login_ip_repository import LoginIpRepository
 
@@ -36,7 +36,10 @@ def _resolve_lord_house(house_repo, data):
 
     return None, "Choose an existing house or create a new one."
 
-def register_user(data: dict):
+class _PhotoUploadFailed(Exception):
+    pass
+
+def register_user(data: dict, photo=None):
     role = (data.get('role') or "").strip()
     login = (data.get('login') or "").strip()
     password = data.get('password') or ""
@@ -69,8 +72,6 @@ def register_user(data: dict):
 
             hashed_password = hash_password(password)
 
-            #TODO ROOT-63: Photo upload
-
             if role == "CommonFolk":
                 profile = CommonFolkRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password)
 
@@ -78,11 +79,6 @@ def register_user(data: dict):
                 house, err = _resolve_lord_house(HouseRepository(session), data)
                 if err:
                     return None, err
-
-                if not house:
-                    return None, "House cannot be empty."
-                if has_forbidden_chars(house.name):
-                    return None, "Forbidden chars in house."
 
                 profile = LordRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password, photo_url=None, house_id=house.id)
 
@@ -116,8 +112,16 @@ def register_user(data: dict):
                     house_requested_at=requested_at,
                 )
 
+            if role in ("Lord", "Knight") and has_photo(photo):
+                photo_key, err = save_photo(photo)
+                if err:
+                    raise _PhotoUploadFailed(err)
+                profile.photo_url = photo_key
+
             return {"user_id": profile.user_id, "profile_id": profile.id, "login": login, "role": role}, None
 
+    except _PhotoUploadFailed as e:
+        return None, str(e)
     except Exception:
         logger.exception("auth_service.register_user failed")
         return None, GENERIC_ERROR

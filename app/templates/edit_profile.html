@@ -7,6 +7,16 @@
   <a href="{{ url_for('cabinet.cabinet') }}" class="d-inline-block mb-3">&larr; Back to cabinet</a>
   <h1 class="h3 mb-4">Edit profile</h1>
 
+  {% if profile.role in ('Lord', 'Knight') %}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h5">Photo</h2>
+    <img src="{{ photo_src(profile.photo_url, profile.role) }}" alt="{{ profile.full_name }}" class="mb-2" style="max-width: 120px;">
+    <form method="POST" action="{{ url_for('cabinet.edit_photo') }}" enctype="multipart/form-data" class="d-flex gap-2">
+      <input class="form-control" type="file" name="photo" accept=".png,.jpg,.jpeg,.webp" required>
+      <button class="btn btn-primary">Upload</button>
+    </form>
+  </div></div>
+  {% endif %}
   <div class="card mb-3"><div class="card-body">
     <h2 class="h5">Profile</h2>
     <form method="POST" action="{{ url_for('cabinet.edit_profile') }}">

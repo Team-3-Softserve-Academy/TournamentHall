@@ -19,7 +19,3 @@ class Config:
     WALL_EXEMPT_IPS = {
         ip.strip() for ip in os.getenv("WALL_EXEMPT_IPS", "127.0.0.1").split(",") if ip.strip()
     }
-
-    WALL_EXEMPT_IPS = {
-        ip.strip() for ip in os.getenv("WALL_EXEMPT_IPS", "127.0.0.1").split(",") if ip.strip()
-    }

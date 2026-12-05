@@ -2,6 +2,7 @@ import logging
 from datetime import datetime, timezone
 from app.services import GENERIC_ERROR
 from app.services.auth_service import _resolve_lord_house
+from app.services.photo_service import has_photo, save_photo
 from app.utils.validators import (
     has_forbidden_chars, hash_password, verify_password, validate_password, parse_knight_stats,
 )
@@ -139,3 +140,20 @@ def _change_knight_house(session, knight, choice):
     knight.house_id = house.id
     knight.house_requested_at = datetime.now(timezone.utc).replace(tzinfo=None)
     return f"Request to join {house.name} sent. A lord of the house has to approve it within 24 hours.", None
+
+def change_photo(user_id, photo):
+    if not has_photo(photo):
+        return None, "Choose a photo."
+    try:
+        with Session.begin() as session:
+            _, user, profile = _load(session, user_id)
+            if not profile or user.role not in ("Lord", "Knight"):
+                return None, "Only lords and knights have a photo."
+            photo_key, err = save_photo(photo)
+            if err:
+                return None, err
+            profile.photo_url = photo_key
+            return "Photo updated.", None
+    except Exception:
+        logger.exception("profile_service.change_photo failed")
+        return None, GENERIC_ERROR

@@ -3,7 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.services.cabinet_service import get_cabinet
 from app.services.house_service import get_all_houses
 from app.services.knight_membership_verification_service import decide_join_request
-from app.services.profile_service import change_login, change_password, update_profile, change_house
+from app.services.profile_service import change_login, change_password, update_profile, change_house, change_photo
 from app.services.wall_service import return_from_wall
 from app.utils.tokens import redirect_with_token
 
@@ -89,4 +89,10 @@ def edit_profile():
 @jwt_required()
 def edit_house():
     message, err = change_house(get_jwt_identity(), request.form.to_dict())
+    return _back_to_edit(message, err)
+
+@cabinet_bp.route('/cabinet/edit/photo', methods=['POST'])
+@jwt_required()
+def edit_photo():
+    message, err = change_photo(get_jwt_identity(), request.files.get("photo"))
     return _back_to_edit(message, err)
