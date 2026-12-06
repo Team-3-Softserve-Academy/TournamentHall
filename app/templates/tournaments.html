@@ -24,13 +24,15 @@
             <label class="form-label" for="held_on">Date</label>
             <input class="form-control" id="held_on" name="held_on" type="date" min="{{ today }}" required value="{{ form_data.held_on or '' }}">
           </div>
-          <div class="col">
-            <label class="form-label" for="discipline">Discipline</label>
-            <select class="form-select" id="discipline" name="discipline" required>
-              {% for d in disciplines %}
-                <option value="{{ d }}" {% if form_data.discipline == d %}selected{% endif %}>{{ d|capitalize }}</option>
-              {% endfor %}
-            </select>
+            <div class="col">
+            <span class="form-label d-block">Disciplines</span>
+            {% for d in disciplines %}
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="checkbox" id="d_{{ d }}" name="disciplines" value="{{ d }}"
+                     {% if d in (form_data.disciplines or []) %}checked{% endif %}>
+              <label class="form-check-label" for="d_{{ d }}">{{ d|capitalize }}</label>
+            </div>
+            {% endfor %}
           </div>
         </div>
         <div class="mb-3">
@@ -51,7 +53,7 @@
           <strong>{{ t.name }}</strong>
           <span>{{ t.held_on }}{% if t.is_past %} · past{% endif %}</span>
         </div>
-        <small>{{ t.discipline|capitalize }} · proclaimed by {{ t.lord }}{% if t.house %}, {{ t.house }}{% endif %} · {{ t.participants_count }} participant(s)</small>
+        <small>{{ t.disciplines|map('capitalize')|join(', ') }} · proclaimed by {{ t.lord }}{% if t.house %}, {{ t.house }}{% endif %} · {{ t.participants_count }} participant(s)</small>
       </a>
       {% endfor %}
     </div>

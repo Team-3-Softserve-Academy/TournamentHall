@@ -8,40 +8,44 @@
 
   <h1 class="h3 mb-1">{{ t.name }}</h1>
   <p class="text-muted">
-    {{ t.held_on }}{% if t.is_past %} · past{% endif %} · {{ t.discipline|capitalize }}
+    {{ t.held_on }}{% if t.is_past %} · past{% endif %} · {{ t.disciplines|map(attribute='discipline')|map('capitalize')|join(', ') }}
     · proclaimed by {{ t.lord }}{% if t.house %}, {{ t.house }}{% endif %}
   </p>
   <p>{{ t.description }}</p>
 
-  {% if current_user.role == 'Knight' and not t.is_past %}
-    {% if t.is_enrolled %}
-      <form method="POST" action="{{ url_for('tournaments.withdraw_knight', tournament_id=t.id) }}" class="mb-4">
-        <button class="btn btn-outline-secondary">Withdraw</button>
-      </form>
-    {% else %}
-      <form method="POST" action="{{ url_for('tournaments.enroll_knight', tournament_id=t.id) }}" class="mb-4">
-        <button class="btn btn-primary">Enroll</button>
-      </form>
-    {% endif %}
-  {% endif %}
-
-  <h2 class="h5">Participants ({{ t.participants|length }})</h2>
-  {% if t.participants %}
-    <div class="row g-3">
-      {% for p in t.participants %}
-      <div class="col-6 col-md-4">
-        <div class="card h-100 text-center">
-          <div class="card-body">
-            <img src="{{ photo_src(p.photo_url, 'Knight') }}" alt="{{ p.full_name }}" class="mb-2" style="max-width: 96px;">
-            <div><strong>{{ p.full_name }}</strong></div>
-            <small class="text-muted">{{ p.house or 'No house' }}</small>
+    {% for d in t.disciplines %}
+  <section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h5 mb-0">{{ d.discipline|capitalize }} · {{ d.participants|length }} participant(s)</h2>
+      {% if current_user.role == 'Knight' and not t.is_past and not d.held %}
+        <form method="POST" action="{{ url_for('tournaments.withdraw_knight' if d.is_enrolled else 'tournaments.enroll_knight', tournament_id=t.id) }}">
+          <input type="hidden" name="discipline" value="{{ d.discipline }}">
+          {% if d.is_enrolled %}
+            <button class="btn btn-sm btn-outline-secondary">Withdraw</button>
+          {% else %}
+            <button class="btn btn-sm btn-primary">Enroll</button>
+          {% endif %}
+        </form>
+      {% endif %}
+    </div>
+    {% if d.participants %}
+      <div class="row g-3">
+        {% for p in d.participants %}
+        <div class="col-6 col-md-4">
+          <div class="card h-100 text-center">
+            <div class="card-body">
+              <img src="{{ photo_src(p.photo_url, 'Knight') }}" alt="{{ p.full_name }}" class="mb-2" style="max-width: 96px;">
+              <div><strong>{{ p.full_name }}</strong></div>
+              <small class="text-muted">{{ p.house or 'No house' }}</small>
+            </div>
           </div>
         </div>
+        {% endfor %}
       </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="text-muted">No participants yet.</p>
-  {% endif %}
+    {% else %}
+      <p class="text-muted">No participants yet.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
 </div>
 {% endblock %}

@@ -142,29 +142,40 @@ DISCIPLINES = ("joust", "melee", "archery")
 
 class Tournament(Base):
     __tablename__="tournaments"
-    __table_args__ = (
-        CheckConstraint("discipline IN ('joust', 'melee', 'archery')", name="ck_tournaments_discipline"),
-    )
 
     id=Column(Integer, primary_key=True)
     name=Column(String(100), nullable=False)
     held_on=Column(Date, nullable=False)
-    discipline=Column(String(20), nullable=False)
     description=Column(Text, nullable=False)
     created_at=Column(DateTime, nullable=False)
 
     lord_id=Column(ForeignKey("lords.id", name="fk_tournaments_lord_id"), nullable=False)
     lord=relationship("Lord")
+    disciplines=relationship("TournamentDiscipline", order_by="TournamentDiscipline.id")
+
+class TournamentDiscipline(Base):
+    __tablename__="tournament_disciplines"
+    __table_args__ = (
+        CheckConstraint("discipline IN ('joust', 'melee', 'archery')", name="ck_tournament_disciplines_discipline"),
+        UniqueConstraint("tournament_id", "discipline", name="uq_tournament_disciplines_discipline"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    tournament_id=Column(ForeignKey("tournaments.id", name="fk_tournament_disciplines_tournament_id"), nullable=False)
+    discipline=Column(String(20), nullable=False)
+    held_at=Column(DateTime)
+
     entries=relationship("TournamentEntry", order_by="TournamentEntry.id")
 
 class TournamentEntry(Base):
     __tablename__="tournament_entries"
     __table_args__ = (
-        UniqueConstraint("tournament_id", "knight_id", name="uq_tournament_entries_knight"),
+        UniqueConstraint("tournament_discipline_id", "knight_id", name="uq_tournament_entries_discipline_knight"),
     )
 
     id=Column(Integer, primary_key=True)
-    tournament_id=Column(ForeignKey("tournaments.id", name="fk_tournament_entries_tournament_id"), nullable=False)
+    tournament_discipline_id=Column(
+        ForeignKey("tournament_disciplines.id", name="fk_tournament_entries_tournament_discipline_id"), nullable=False)
     knight_id=Column(ForeignKey("knights.id", name="fk_tournament_entries_knight_id"), nullable=False)
     created_at=Column(DateTime, nullable=False)
 

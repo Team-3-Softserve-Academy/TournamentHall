@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from database.models import Tournament, TournamentEntry, Lord, Knight
+from database.models import Tournament, TournamentDiscipline, TournamentEntry, Lord, Knight
 
 
 def _now():
@@ -12,10 +12,10 @@ class TournamentRepository:
     def __init__(self, session):
         self.session = session
 
-    def create(self, lord_id, name, held_on, discipline, description):
+    def create(self, lord_id, name, held_on, disciplines, description):
         tournament = Tournament(
-            lord_id=lord_id, name=name, held_on=held_on, discipline=discipline,
-            description=description, created_at=_now(),
+            lord_id=lord_id, name=name, held_on=held_on, description=description, created_at=_now(),
+            disciplines=[TournamentDiscipline(discipline=d) for d in disciplines],
         )
         self.session.add(tournament)
         self.session.flush()
@@ -25,7 +25,7 @@ class TournamentRepository:
         return self.session.execute(
             select(Tournament)
             .options(selectinload(Tournament.lord).selectinload(Lord.house),
-                     selectinload(Tournament.entries))
+                     selectinload(Tournament.disciplines).selectinload(TournamentDiscipline.entries))
             .order_by(Tournament.held_on, Tournament.id)
         ).scalars().all()
 
@@ -34,22 +34,33 @@ class TournamentRepository:
             select(Tournament)
             .where(Tournament.id == tournament_id)
             .options(selectinload(Tournament.lord).selectinload(Lord.house),
-                     selectinload(Tournament.entries).selectinload(TournamentEntry.knight).selectinload(Knight.house))
+                     selectinload(Tournament.disciplines)
+                     .selectinload(TournamentDiscipline.entries)
+                     .selectinload(TournamentEntry.knight)
+                     .selectinload(Knight.house))
         ).scalars().first()
 
     def get_by_id(self, tournament_id):
         return self.session.get(Tournament, tournament_id)
 
-    def get_entry(self, tournament_id, knight_id):
+    def get_discipline(self, tournament_id, discipline):
+        return self.session.execute(
+            select(TournamentDiscipline).where(
+                TournamentDiscipline.tournament_id == tournament_id,
+                TournamentDiscipline.discipline == discipline,
+            )
+        ).scalars().first()
+
+    def get_entry(self, tournament_discipline_id, knight_id):
         return self.session.execute(
             select(TournamentEntry).where(
-                TournamentEntry.tournament_id == tournament_id,
+                TournamentEntry.tournament_discipline_id == tournament_discipline_id,
                 TournamentEntry.knight_id == knight_id,
             )
         ).scalars().first()
 
-    def add_entry(self, tournament_id, knight_id):
-        entry = TournamentEntry(tournament_id=tournament_id, knight_id=knight_id, created_at=_now())
+    def add_entry(self, tournament_discipline_id, knight_id):
+        entry = TournamentEntry(tournament_discipline_id=tournament_discipline_id, knight_id=knight_id, created_at=_now())
         self.session.add(entry)
         self.session.flush()
         return entry
