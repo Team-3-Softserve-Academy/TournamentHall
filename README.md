@@ -61,6 +61,8 @@ python -m database.clear_data
 python -m database.seed
 ```
 
+Knights start with 50 gold; holding a discipline gives the winner 100 and every other participant 10. Gold is shown in the cabinet and, like stats, in the Book of Knights.
+
 ## Houses
 
 Every house has a head. A lord who creates a new house becomes its head, and a lord who joins a house without a head becomes its head too. The head can't leave the house.
