@@ -17,6 +17,7 @@
     </form>
   </div></div>
   {% endif %}
+  {% if profile.role != 'Admin' %}
   <div class="card mb-3"><div class="card-body">
     <h2 class="h5">Profile</h2>
     <form method="POST" action="{{ url_for('cabinet.edit_profile') }}">
@@ -41,6 +42,7 @@
       <button class="btn btn-primary">Save</button>
     </form>
   </div></div>
+  {% endif %}
 
   {% if profile.role in ('Lord', 'Knight') %}
   <div class="card mb-3"><div class="card-body">
