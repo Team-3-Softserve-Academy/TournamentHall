@@ -18,6 +18,8 @@ def get_all_lords():
                     "house": lord.house.name,
                     "house_motto": lord.house.motto,
                     "photo_url": lord.photo_url,
+                    "is_head": lord.house.head_id == lord.id,
+                    "house_unrecognized": not lord.house.is_recognized,
                 }
                 for lord in lords
             ], None

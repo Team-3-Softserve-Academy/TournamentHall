@@ -51,6 +51,25 @@ class House(Base):
     id=Column(Integer, primary_key=True)
     name=Column(String(100), nullable=False, unique=True)
     motto=Column(String(200), nullable=False)
+    head_id=Column(ForeignKey("lords.id", name="fk_houses_head_id", use_alter=True))
+    recognized_at=Column(DateTime)
+
+    head=relationship("Lord", foreign_keys=[head_id], post_update=True)
+
+    @property
+    def is_recognized(self):
+        return self.recognized_at is not None
+
+class HouseApproval(Base):
+    __tablename__="house_approvals"
+    __table_args__ = (
+        UniqueConstraint("house_id", "lord_id", name="uq_house_approvals_house_lord"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    house_id=Column(ForeignKey("houses.id", name="fk_house_approvals_house_id"), nullable=False)
+    lord_id=Column(ForeignKey("lords.id", name="fk_house_approvals_lord_id"), nullable=False)
+    created_at=Column(DateTime, nullable=False)
 
 class Lord(Base):
     __tablename__="lords"
@@ -59,7 +78,7 @@ class Lord(Base):
     full_name=Column(String(100), nullable=False)
     photo_url=Column(String(250))
     house_id=Column(ForeignKey("houses.id"), nullable=False)
-    house=relationship("House")
+    house = relationship("House", foreign_keys=[house_id])
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
 

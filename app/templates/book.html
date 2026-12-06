@@ -35,14 +35,15 @@
         </div>
 
           <div class="pedestal-house-box">
-            <div class="pedestal-house">{{ entry.house or 'No house' }}</div>
+              <div class="pedestal-house">{{ entry.house or 'No house' }}{% if entry.house_unrecognized %} <small>(unrecognized)</small>{% endif %}</div>
           {% if entry.house_motto %}
             <div class="pedestal-motto"><em>{{ entry.house_motto }}</em></div>
           {% endif %}
         </div>
 
         <div class="pedestal-name-box">
-          <h2 class="pedestal-name">{{ entry.full_name }}</h2>
+            <h2 class="pedestal-name">{{ entry.full_name }}</h2>
+          {% if entry.is_head %}<div class="small text-muted">Head of the house</div>{% endif %}
         </div>
 
         {% if entry.role != 'Lord' %}

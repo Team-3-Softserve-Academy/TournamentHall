@@ -6,7 +6,29 @@
 <div class="container py-4" style="max-width: 640px;">
   <h1 class="h3 mb-3">Admin</h1>
   <p>Signed in as <strong>{{ current_user.login }}</strong>.</p>
-  <p class="text-muted">House recognition will appear here.</p>
+  <h2 class="h5 mt-4">Houses waiting for recognition</h2>
+  {% if not can_recognize %}
+  <p class="text-muted">{{ approvals_needed }} or more houses are recognized: new houses are approved by heads of houses.</p>
+  {% endif %}
+  {% if houses %}
+  <ul class="list-group mb-3">
+    {% for house in houses %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>
+        <strong>{{ house.name }}</strong> <em>"{{ house.motto }}"</em><br>
+        <small class="text-muted">Head: {{ house.head or '—' }} · approvals {{ house.approvals }}/{{ approvals_needed }}</small>
+      </span>
+      {% if can_recognize %}
+      <form method="POST" action="{{ url_for('admin.recognize_house', house_id=house.id) }}">
+        <button class="btn btn-sm btn-success">Recognize</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-muted">No houses are waiting.</p>
+  {% endif %}
   <a href="{{ url_for('cabinet.edit') }}">Change login or password</a>
 </div>
 {% endblock %}

@@ -37,11 +37,12 @@ All demo accounts use the password "12345678"
 
 | Login | Role | House | Notes |
 |---|---|---|---|
-| `lord_eddard`, `lady_catelyn` | Lord | House Stark | two lords in one house |
-| `lord_tywin` | Lord | House Lannister | |
-| `lord_mace` | Lord | House Tyrell | |
-| `lord_doran` | Lord | House Martell | |
-| `lord_balon` | Lord | House Greyjoy | |
+| `lord_eddard`, `lady_catelyn` | Lord | House Stark | two lords in one house, Eddard is the head |
+| `lord_tywin` | Lord | House Lannister | head |
+| `lord_mace` | Lord | House Tyrell | head |
+| `lord_doran` | Lord | House Martell | head |
+| `lord_balon` | Lord | House Greyjoy | head |
+| `lord_stannis` | Lord | House Baratheon | head of an unrecognized house, 1 of 3 approvals (from Eddard) |
 | `knight_jory` | Knight | House Stark | |
 | `knight_jaime` | Knight | House Lannister | |
 | `knight_loras` | Knight | House Tyrell | |
@@ -59,6 +60,14 @@ python -m database.clear_data
 python -m database.seed
 ```
 
+## Houses
+
+Every house has a head. A lord who creates a new house becomes its head, and a lord who joins a house without a head becomes its head too. The head can't leave the house.
+
+A new house stays unrecognized until three heads of other recognized houses approve it in their cabinets ("House recognition"), or until the admin recognizes it while fewer than three houses are recognized. Unrecognized houses can't be chosen at registration or in Edit profile.
+
+To try it with the demo data: sign in as `lord_tywin`, then as `lord_mace`, and approve House Baratheon. The second approval makes it the third and recognizes the house.
+
 ## Admin
 
 The admin role can't be chosen at registration. Create an admin account from the repo root, after `alembic upgrade head`:
@@ -71,7 +80,7 @@ The command asks for a login and a password. The password is entered twice and f
 
 The admin has no profile and doesn't appear in the Books. Their login in the header leads to `/admin` instead of the cabinet. Login and password can be changed on the Edit profile page.
 
-The admin recognizes new houses while fewer than three houses are recognized (added in a later ticket).
+On `/admin` the admin sees houses waiting for recognition and can recognize one alone while fewer than three houses are recognized. After that, new houses are approved by heads of houses (see Houses).
 
 ## Project structure
 

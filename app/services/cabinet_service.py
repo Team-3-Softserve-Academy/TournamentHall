@@ -3,6 +3,8 @@ from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.user_repository import UserRepository
 from database.repositories.knight_repository import KnightRepository
+from database.repositories.house_repository import HouseRepository
+from app.services.house_service import describe_unrecognized, RECOGNITION_APPROVALS
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +38,16 @@ def get_cabinet(user_id):
                 data["house_motto"] = profile.house.motto if profile.house else None
 
             if user.role == "Lord":
+                house = profile.house
+                data["is_head"] = house.head_id == profile.id
+                data["house_recognized"] = house.is_recognized
+                data["approvals_needed"] = RECOGNITION_APPROVALS
+                data["house_approvals"] = (
+                    None if house.is_recognized else HouseRepository(session).count_approvals(house.id)
+                )
+                data["houses_to_recognize"] = (
+                    describe_unrecognized(session, profile.id) if data["is_head"] and house.is_recognized else []
+                )
                 data["join_requests"] = [
                     {
                         "knight_id": knight.id,

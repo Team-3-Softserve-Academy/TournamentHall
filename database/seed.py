@@ -23,6 +23,7 @@ HOUSES = [
     ("House Tyrell", "Growing Strong"),
     ("House Martell", "Unbowed Unbent Unbroken"),
     ("House Greyjoy", "We Do Not Sow"),
+    ("House Baratheon", "Ours is the Fury"),
 ]
 
 LORDS = [
@@ -32,7 +33,11 @@ LORDS = [
     ("lord_mace", "Mace Tyrell", "House Tyrell"),
     ("lord_doran", "Doran Martell", "House Martell"),
     ("lord_balon", "Balon Greyjoy", "House Greyjoy"),
+    ("lord_stannis", "Stannis Baratheon", "House Baratheon"),
 ]
+
+UNRECOGNIZED_HOUSES = {"House Baratheon"}
+HOUSE_APPROVALS = [("House Baratheon", "lord_eddard")]
 
 KNIGHTS = [
     ("knight_jory", "Ser Jory Cassel", "House Stark", (13, 12, 14), False),
@@ -90,6 +95,22 @@ def seed():
             )
             users_created += 1
 
+        def profile_id(login):
+            return user_repo.get_profile(user_repo.get_by_login(login)).id
+
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        for login, _, house_name in LORDS:
+            house = house_repo.get_by_id(house_ids[house_name])
+            if house.head_id is None:
+                house.head_id = profile_id(login)
+            if house.recognized_at is None and house_name not in UNRECOGNIZED_HOUSES:
+                house.recognized_at = now
+
+        for house_name, lord_login in HOUSE_APPROVALS:
+            lord_id = profile_id(lord_login)
+            if house_ids[house_name] not in house_repo.get_approved_house_ids(lord_id):
+                house_repo.add_approval(house_ids[house_name], lord_id)
+
         for login, full_name, house_name, (strength, dexterity, protection), is_white in KNIGHTS:
             if user_repo.is_user(login):
                 users_skipped += 1
@@ -117,9 +138,6 @@ def seed():
                 password_hash=hash_password(DEMO_PASSWORD),
             )
             users_created += 1
-
-        def profile_id(login):
-            return user_repo.get_profile(user_repo.get_by_login(login)).id
 
         tournament_repo = TournamentRepository(session)
         today = datetime.now(timezone.utc).date()

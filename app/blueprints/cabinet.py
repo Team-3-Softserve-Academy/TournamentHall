@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, abort, request, flash, redirect, url_for
 from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.services.cabinet_service import get_cabinet
-from app.services.house_service import get_all_houses
+from app.services.house_service import get_all_houses, approve_house
 from app.services.knight_membership_verification_service import decide_join_request
 from app.services.profile_service import change_login, change_password, update_profile, change_house, change_photo
 from app.services.wall_service import return_from_wall
@@ -98,3 +98,14 @@ def edit_house():
 def edit_photo():
     message, err = change_photo(get_jwt_identity(), request.files.get("photo"))
     return _back_to_edit(message, err)
+
+@cabinet_bp.route('/cabinet/houses/<int:house_id>/approve', methods=['POST'])
+@jwt_required()
+def recognize_house(house_id):
+    claims = get_jwt()
+    if claims.get("role") != "Lord":
+        flash("Only heads of houses can approve new houses.", "error")
+        return redirect(url_for('cabinet.cabinet'))
+    message, err = approve_house(claims.get("profile_id"), house_id)
+    flash(err or message, "error" if err else "success")
+    return redirect(url_for('cabinet.cabinet'))
