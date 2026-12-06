@@ -2,6 +2,7 @@ import logging
 from app.services import GENERIC_ERROR
 from database.models import Session
 from database.repositories.lord_repository import LordRepository
+from database.repositories.tournament_repository import TournamentRepository
 from database.repositories.user_repository import UserRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.house_repository import HouseRepository
@@ -80,6 +81,19 @@ def get_cabinet(user_id):
                 data["dexterity"] = profile.dexterity
                 data["protection"] = profile.protection
                 data["is_white_knight"] = bool(profile.is_white_knight)
+                data["tournaments"] = [
+                    {
+                        "tournament_id": e.tournament_discipline.tournament.id,
+                        "tournament": e.tournament_discipline.tournament.name,
+                        "held_on": e.tournament_discipline.tournament.held_on.strftime("%d %b %Y"),
+                        "discipline": e.tournament_discipline.discipline,
+                        "held": e.tournament_discipline.held_at is not None,
+                        "score": e.score,
+                        "is_winner": e.is_winner,
+                    }
+                    for e in TournamentRepository(session).get_entries_by_knight(profile.id)
+                ]
+                data["wins"] = sum(1 for t in data["tournaments"] if t["is_winner"])
 
             return data, None
 

@@ -6,6 +6,8 @@ Usage (from the repo root, after 'alembic upgrade head'):
 """
 
 from datetime import datetime, timedelta, timezone
+
+from app.services.tournament_service import run_contest
 from app.utils.validators import hash_password
 from database.models import Session
 from database.repositories.common_folk_repository import CommonFolkRepository
@@ -68,7 +70,7 @@ TOURNAMENTS = [
      {"archery": []}),
     ("Tourney at Harrenhal", "lord_tywin", -3,
      "A tourney that is already over.",
-     {"joust": ["knight_jaime", "knight_barristan"], "archery": ["knight_oberyn"]}),
+     {"joust": ["knight_jaime", "knight_barristan"], "archery": ["knight_oberyn", "knight_loras"]}),
 ]
 
 def seed():
@@ -155,6 +157,15 @@ def seed():
                 for knight_login in entries[td.discipline]:
                     tournament_repo.add_entry(td.id, profile_id(knight_login))
             tournaments_created += 1
+
+        session.flush()
+        session.expire_all()
+        for tournament in tournament_repo.get_all():
+            if tournament.held_on >= today:
+                continue
+            for td in tournament.disciplines:
+                if td.held_at is None and len(td.entries) >= 2:
+                    run_contest(td)
 
     print(f"Houses: {houses_created} created, {len(HOUSES) - houses_created} already existed")
     print(f"Users:  {users_created} created, {users_skipped} already existed")

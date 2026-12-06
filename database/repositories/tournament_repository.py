@@ -43,13 +43,14 @@ class TournamentRepository:
     def get_by_id(self, tournament_id):
         return self.session.get(Tournament, tournament_id)
 
-    def get_discipline(self, tournament_id, discipline):
-        return self.session.execute(
-            select(TournamentDiscipline).where(
-                TournamentDiscipline.tournament_id == tournament_id,
-                TournamentDiscipline.discipline == discipline,
-            )
-        ).scalars().first()
+    def get_discipline(self, tournament_id, discipline, for_update=False):
+        query = select(TournamentDiscipline).where(
+            TournamentDiscipline.tournament_id == tournament_id,
+            TournamentDiscipline.discipline == discipline,
+        )
+        if for_update:
+            query = query.with_for_update()
+        return self.session.execute(query).scalars().first()
 
     def get_entry(self, tournament_discipline_id, knight_id):
         return self.session.execute(
@@ -73,3 +74,13 @@ class TournamentRepository:
         return self.session.execute(
             select(Tournament).where(Tournament.name == name)
         ).scalars().first()
+
+    def get_entries_by_knight(self, knight_id):
+        return self.session.execute(
+            select(TournamentEntry)
+            .join(TournamentEntry.tournament_discipline)
+            .join(TournamentDiscipline.tournament)
+            .where(TournamentEntry.knight_id == knight_id)
+            .options(selectinload(TournamentEntry.tournament_discipline).selectinload(TournamentDiscipline.tournament))
+            .order_by(Tournament.held_on.desc(), TournamentDiscipline.id)
+        ).scalars().all()

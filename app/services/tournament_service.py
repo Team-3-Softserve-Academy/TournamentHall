@@ -5,12 +5,22 @@ from database.models import Session, DISCIPLINES
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.tournament_repository import TournamentRepository
+import secrets
+from database.models import Session, DISCIPLINES, STAT_BY_DISCIPLINE
 
 logger = logging.getLogger(__name__)
 
 NAME_MAX = 100
 DESCRIPTION_MAX = 1000
+MIN_PARTICIPANTS = 2
 
+
+def _d20():
+    return secrets.randbelow(20) + 1
+
+
+def equipment_bonus(knight, stat):
+    return 0
 
 def today():
     return datetime.now(timezone.utc).date()
@@ -39,29 +49,37 @@ def get_all_tournaments():
         return None, GENERIC_ERROR
 
 
-def get_tournament(tournament_id, current_knight_id=None):
+def get_tournament(tournament_id, current_knight_id=None, current_lord_id=None):
     try:
         with Session() as session:
             t = TournamentRepository(session).get_with_participants(int(tournament_id))
             if not t:
                 return None, None
+            is_owner = current_lord_id is not None and t.lord_id == int(current_lord_id)
             data = _summary(t)
-            data["disciplines"] = [
-                {
+            data["disciplines"] = []
+            for d in t.disciplines:
+                held = d.held_at is not None
+                entries = sorted(d.entries, key=lambda e: (not e.is_winner, -e.score)) if held else d.entries
+                data["disciplines"].append({
                     "discipline": d.discipline,
-                    "held": d.held_at is not None,
+                    "stat": STAT_BY_DISCIPLINE[d.discipline],
+                    "held": held,
+                    "held_at": d.held_at.strftime("%d %b %Y %H:%M UTC") if held else None,
+                    "can_hold": is_owner and not held and t.held_on <= today() and len(d.entries) >= MIN_PARTICIPANTS,
                     "is_enrolled": any(e.knight_id == current_knight_id for e in d.entries),
                     "participants": [
                         {
                             "full_name": e.knight.full_name,
                             "house": e.knight.house.name if e.knight.is_member else None,
                             "photo_url": e.knight.photo_url,
+                            "roll": e.roll,
+                            "score": e.score,
+                            "is_winner": e.is_winner,
                         }
-                        for e in d.entries
+                        for e in entries
                     ],
-                }
-                for d in t.disciplines
-            ]
+                })
             return data, None
     except Exception:
         logger.exception("tournament_service.get_tournament failed")
@@ -142,4 +160,48 @@ def withdraw(knight_profile_id, tournament_id, discipline):
             return f"You withdrew from {discipline} at \"{t.name}\".", None
     except Exception:
         logger.exception("tournament_service.withdraw failed")
+        return None, GENERIC_ERROR
+
+def run_contest(td):
+    stat = STAT_BY_DISCIPLINE[td.discipline]
+    for e in td.entries:
+        e.roll = _d20()
+        e.score = e.roll + getattr(e.knight, stat) + equipment_bonus(e.knight, stat)
+        e.is_winner = False
+
+    best = max(e.score for e in td.entries)
+    leaders = [e for e in td.entries if e.score == best]
+    while len(leaders) > 1:
+        tie_rolls = {e.id: _d20() for e in leaders}
+        top = max(tie_rolls.values())
+        leaders = [e for e in leaders if tie_rolls[e.id] == top]
+
+    leaders[0].is_winner = True
+    td.held_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    return leaders[0]
+
+
+def hold_discipline(lord_profile_id, tournament_id, discipline):
+    try:
+        with Session.begin() as session:
+            repo = TournamentRepository(session)
+            lord = LordRepository(session).get_by_id(int(lord_profile_id))
+            t = repo.get_by_id(int(tournament_id))
+            td = repo.get_discipline(t.id, discipline, for_update=True) if t else None
+
+            if not td:
+                return None, "Tournament or discipline not found."
+            if not lord or not lord.is_active or t.lord_id != lord.id:
+                return None, "Only the lord who proclaimed the tournament can hold it."
+            if td.held_at is not None:
+                return None, f"{discipline.capitalize()} has already been held."
+            if t.held_on > today():
+                return None, "The tournament hasn't started yet."
+            if len(td.entries) < MIN_PARTICIPANTS:
+                return None, f"At least {MIN_PARTICIPANTS} knights are needed to hold {discipline}."
+
+            winner = run_contest(td)
+            return f"{winner.knight.full_name} wins the {discipline}.", None
+    except Exception:
+        logger.exception("tournament_service.hold_discipline failed")
         return None, GENERIC_ERROR

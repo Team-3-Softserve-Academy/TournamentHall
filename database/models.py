@@ -139,6 +139,7 @@ class CommonFolk(Base):
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
 
 DISCIPLINES = ("joust", "melee", "archery")
+STAT_BY_DISCIPLINE = {"joust": "strength", "melee": "protection", "archery": "dexterity"}
 
 class Tournament(Base):
     __tablename__="tournaments"
@@ -151,7 +152,7 @@ class Tournament(Base):
 
     lord_id=Column(ForeignKey("lords.id", name="fk_tournaments_lord_id"), nullable=False)
     lord=relationship("Lord")
-    disciplines=relationship("TournamentDiscipline", order_by="TournamentDiscipline.id")
+    disciplines=relationship("TournamentDiscipline", order_by="TournamentDiscipline.id", back_populates="tournament")
 
 class TournamentDiscipline(Base):
     __tablename__="tournament_disciplines"
@@ -165,12 +166,14 @@ class TournamentDiscipline(Base):
     discipline=Column(String(20), nullable=False)
     held_at=Column(DateTime)
 
-    entries=relationship("TournamentEntry", order_by="TournamentEntry.id")
+    tournament = relationship("Tournament", back_populates="disciplines")
+    entries = relationship("TournamentEntry", order_by="TournamentEntry.id", back_populates="tournament_discipline")
 
 class TournamentEntry(Base):
     __tablename__="tournament_entries"
     __table_args__ = (
         UniqueConstraint("tournament_discipline_id", "knight_id", name="uq_tournament_entries_discipline_knight"),
+        CheckConstraint("roll IS NULL OR roll BETWEEN 1 AND 20", name="ck_tournament_entries_roll"),
     )
 
     id=Column(Integer, primary_key=True)
@@ -178,5 +181,9 @@ class TournamentEntry(Base):
         ForeignKey("tournament_disciplines.id", name="fk_tournament_entries_tournament_discipline_id"), nullable=False)
     knight_id=Column(ForeignKey("knights.id", name="fk_tournament_entries_knight_id"), nullable=False)
     created_at=Column(DateTime, nullable=False)
+    roll = Column(Integer)
+    score = Column(Integer)
+    is_winner = Column(Boolean, nullable=False, default=False, server_default=text("false"))
 
-    knight=relationship("Knight")
+    knight = relationship("Knight")
+    tournament_discipline = relationship("TournamentDiscipline", back_populates="entries")

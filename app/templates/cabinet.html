@@ -135,6 +135,30 @@
       {% endif %}
     </div>
     {% endif %}
+        {% if profile.role == 'Knight' %}
+    <div class="card-body border-top">
+      <h2 class="h5">My tournaments{% if profile.wins %} · {{ profile.wins }} win(s){% endif %}</h2>
+      {% if profile.tournaments %}
+        <ul class="list-group">
+          {% for t in profile.tournaments %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>
+              <a href="{{ url_for('tournaments.tournament', tournament_id=t.tournament_id) }}">{{ t.tournament }}</a>
+              · {{ t.discipline|capitalize }} <small class="text-muted">{{ t.held_on }}</small>
+            </span>
+            <span>
+              {% if not t.held %}<small class="text-muted">not held yet</small>
+              {% elif t.is_winner %}<span class="badge bg-warning text-dark">Winner</span> {{ t.score }}
+              {% else %}{{ t.score }}{% endif %}
+            </span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">You haven't enrolled in any tournament yet.</p>
+      {% endif %}
+    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
