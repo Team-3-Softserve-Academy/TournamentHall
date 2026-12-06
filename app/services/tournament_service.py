@@ -22,7 +22,7 @@ def _d20():
 
 
 def equipment_bonus(knight, stat):
-    return 0
+    return sum(item.bonus for item in (knight.weapon, knight.armor) if item and item.stat == stat)
 
 def today():
     return datetime.now(timezone.utc).date()

@@ -55,6 +55,13 @@
                     <div class="stat-cell"><span>PRO</span><strong>{{ entry.protection }}</strong></div>
                     <div class="stat-cell"><span>GOLD</span><strong>{{ entry.gold }}</strong></div>
                 </div>
+                {% if entry.weapon or entry.armor %}
+                <p class="small mb-0">
+                  {% if entry.weapon %}{{ entry.weapon.name }} ({{ entry.weapon.bonus }}){% endif %}
+                  {% if entry.weapon and entry.armor %} · {% endif %}
+                  {% if entry.armor %}{{ entry.armor.name }} ({{ entry.armor.bonus }}){% endif %}
+                </p>
+                {% endif %}
             {% else %}
                 <p class="stats-restricted">
                     {% if entry.house %}Stats visible only to Lords and members of {{ entry.house }}{% else %}Stats are hidden{% endif %}

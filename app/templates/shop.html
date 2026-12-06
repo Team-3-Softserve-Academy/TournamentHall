@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Shop{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <h1 class="h3 mb-1">Shop</h1>
+  <p class="text-muted">
+    Gold: <strong>{{ shop.gold }}</strong>
+    · Weapon: {{ shop.weapon.name ~ ' (' ~ shop.weapon.bonus ~ ')' if shop.weapon else 'none' }}
+    · Armor: {{ shop.armor.name ~ ' (' ~ shop.armor.bonus ~ ')' if shop.armor else 'none' }}
+  </p>
+  <p class="small text-muted">A new item replaces the one in its slot; the old one is lost. Bonuses count in contests of the matching discipline.</p>
+
+  <table class="table align-middle">
+    <thead><tr><th>Item</th><th>Slot</th><th>Bonus</th><th class="text-end">Price</th><th></th></tr></thead>
+    <tbody>
+      {% for item in shop.catalog %}
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.slot|capitalize }}</td>
+        <td>{{ item.bonus }}</td>
+        <td class="text-end">{{ item.price }}</td>
+        <td class="text-end">
+          {% if item.equipped %}
+            <span class="badge bg-secondary">Equipped</span>
+          {% else %}
+            <form method="POST" action="{{ url_for('shop.buy', item_id=item.id) }}">
+              <button class="btn btn-sm btn-primary" {% if not item.affordable %}disabled{% endif %}>Buy</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

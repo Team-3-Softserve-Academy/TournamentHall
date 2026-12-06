@@ -11,6 +11,7 @@ from app.services.tournament_service import run_contest
 from app.utils.validators import hash_password
 from database.models import Session
 from database.repositories.common_folk_repository import CommonFolkRepository
+from database.repositories.item_repository import ItemRepository
 from database.repositories.user_repository import UserRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
@@ -51,6 +52,12 @@ KNIGHTS = [
     ("knight_brienne", "Brienne of Tarth", None, (17, 12, 18), False),
     ("knight_barristan", "Ser Barristan Selmy", None, (16, 15, 17), True),
 ]
+
+KNIGHT_ITEMS = {
+    "knight_jaime": ["Valyrian Steel Sword", "Plate Armor"],
+    "knight_loras": ["Tourney Lance"],
+    "knight_oberyn": ["Dornish Bow"],
+}
 
 COMMON_FOLK = [
     ("folk_hotpie", "Hot Pie"),
@@ -157,6 +164,14 @@ def seed():
                 for knight_login in entries[td.discipline]:
                     tournament_repo.add_entry(td.id, profile_id(knight_login))
             tournaments_created += 1
+
+        item_repo = ItemRepository(session)
+        for login, item_names in KNIGHT_ITEMS.items():
+            knight = user_repo.get_profile(user_repo.get_by_login(login))
+            for item_name in item_names:
+                item = item_repo.get_by_name(item_name)
+                if item and getattr(knight, f"{item.slot}_item_id") is None:
+                    setattr(knight, f"{item.slot}_item_id", item.id)
 
         session.flush()
         session.expire_all()

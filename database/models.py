@@ -98,6 +98,24 @@ class Lord(Base):
     def is_active(self):
         return self.is_member and self.house.is_recognized
 
+ITEM_SLOTS = ("weapon", "armor")
+
+class Item(Base):
+    __tablename__="items"
+    __table_args__ = (
+        CheckConstraint("slot IN ('weapon', 'armor')", name="ck_items_slot"),
+        CheckConstraint("stat IN ('strength', 'dexterity', 'protection')", name="ck_items_stat"),
+        CheckConstraint("bonus BETWEEN 1 AND 5", name="ck_items_bonus"),
+        CheckConstraint("price > 0", name="ck_items_price"),
+    )
+
+    id=Column(Integer, primary_key=True)
+    name=Column(String(100), nullable=False, unique=True)
+    slot=Column(String(10), nullable=False)
+    stat=Column(String(20), nullable=False)
+    bonus=Column(Integer, nullable=False)
+    price=Column(Integer, nullable=False)
+
 class Knight(Base):
     __tablename__="knights"
     __table_args__ = (
@@ -121,6 +139,10 @@ class Knight(Base):
     key_last_updated=Column(DateTime)
     is_white_knight=Column(Boolean, nullable=False, default=False, server_default=text("false"))
     gold=Column(Integer, nullable=False, default=50, server_default=text("50"))
+    weapon_item_id=Column(ForeignKey("items.id", name="fk_knights_weapon_item_id"))
+    armor_item_id=Column(ForeignKey("items.id", name="fk_knights_armor_item_id"))
+    weapon=relationship("Item", foreign_keys=[weapon_item_id])
+    armor=relationship("Item", foreign_keys=[armor_item_id])
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
 

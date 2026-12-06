@@ -1,5 +1,6 @@
 import logging
 from app.services import GENERIC_ERROR
+from app.services.shop_service import describe_item
 from database.models import Session
 from database.repositories.lord_repository import LordRepository
 from database.repositories.tournament_repository import TournamentRepository
@@ -95,6 +96,8 @@ def get_cabinet(user_id):
                 ]
                 data["wins"] = sum(1 for t in data["tournaments"] if t["is_winner"])
                 data["gold"] = profile.gold
+                data["weapon"] = describe_item(profile.weapon)
+                data["armor"] = describe_item(profile.armor)
 
             return data, None
 

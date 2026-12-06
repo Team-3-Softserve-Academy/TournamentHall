@@ -1,5 +1,6 @@
 import logging
 from app.services import GENERIC_ERROR
+from app.services.shop_service import describe_item
 from database.models import Session
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
@@ -81,6 +82,8 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                     "dexterity": knight.dexterity if can_view_stats else None,
                     "protection": knight.protection if can_view_stats else None,
                     "gold": knight.gold if can_view_stats else None,
+                    "weapon": describe_item(knight.weapon) if can_view_stats else None,
+                    "armor": describe_item(knight.armor) if can_view_stats else None,
                 })
 
             return result, None
