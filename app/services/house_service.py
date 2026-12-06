@@ -59,7 +59,7 @@ def approve_house(lord_profile_id, house_id):
 
             if not house or house.is_recognized:
                 return None, "This house is not waiting for recognition."
-            if not lord or lord.house.head_id != lord.id or not lord.house.is_recognized:
+            if not lord or not lord.is_active or lord.house.head_id != lord.id:
                 return None, "Only heads of recognized houses can approve new houses."
             if house.id in repo.get_approved_house_ids(lord.id):
                 return None, f"You have already approved {house.name}."

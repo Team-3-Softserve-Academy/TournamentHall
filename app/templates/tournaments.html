@@ -51,7 +51,7 @@
           <strong>{{ t.name }}</strong>
           <span>{{ t.held_on }}{% if t.is_past %} · past{% endif %}</span>
         </div>
-        <small>{{ t.discipline|capitalize }} · proclaimed by {{ t.lord }}, {{ t.house }} · {{ t.participants_count }} participant(s)</small>
+        <small>{{ t.discipline|capitalize }} · proclaimed by {{ t.lord }}{% if t.house %}, {{ t.house }}{% endif %} · {{ t.participants_count }} participant(s)</small>
       </a>
       {% endfor %}
     </div>

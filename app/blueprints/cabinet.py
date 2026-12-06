@@ -3,6 +3,7 @@ from flask_jwt_extended import jwt_required, get_jwt_identity, get_jwt
 from app.services.cabinet_service import get_cabinet
 from app.services.house_service import get_all_houses, approve_house
 from app.services.knight_membership_verification_service import decide_join_request
+from app.services.lord_membership_service import decide_lord_request
 from app.services.profile_service import change_login, change_password, update_profile, change_house, change_photo
 from app.services.wall_service import return_from_wall
 from app.utils.tokens import redirect_with_token
@@ -107,5 +108,16 @@ def recognize_house(house_id):
         flash("Only heads of houses can approve new houses.", "error")
         return redirect(url_for('cabinet.cabinet'))
     message, err = approve_house(claims.get("profile_id"), house_id)
+    flash(err or message, "error" if err else "success")
+    return redirect(url_for('cabinet.cabinet'))
+
+@cabinet_bp.route('/cabinet/lord-requests/<int:lord_id>', methods=['POST'])
+@jwt_required()
+def lord_request(lord_id):
+    claims = get_jwt()
+    if claims.get("role") != "Lord":
+        flash("Only the head of the house can decide lord requests.", "error")
+        return redirect(url_for('cabinet.cabinet'))
+    message, err = decide_lord_request(claims.get("profile_id"), lord_id, request.form.get("decision"))
     flash(err or message, "error" if err else "success")
     return redirect(url_for('cabinet.cabinet'))

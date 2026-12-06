@@ -25,7 +25,7 @@ def _summary(t):
         "discipline": t.discipline,
         "description": t.description,
         "lord": t.lord.full_name,
-        "house": t.lord.house.name,
+        "house": t.lord.house.name if t.lord.is_member else None,
         "participants_count": len(t.entries),
     }
 
@@ -83,8 +83,8 @@ def create_tournament(lord_profile_id, data):
     try:
         with Session.begin() as session:
             lord = LordRepository(session).get_by_id(int(lord_profile_id))
-            if not lord:
-                return None, "Only lords can proclaim tournaments."
+            if not lord or not lord.is_active:
+                return None, "Only lords of recognized houses can proclaim tournaments."
             t = TournamentRepository(session).create(lord.id, name, held_on, discipline, description)
             return {"id": t.id, "message": f"Tournament \"{name}\" proclaimed."}, None
     except Exception:

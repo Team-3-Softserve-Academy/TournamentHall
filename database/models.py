@@ -73,14 +73,30 @@ class HouseApproval(Base):
 
 class Lord(Base):
     __tablename__="lords"
+    __table_args__ = (
+        CheckConstraint("house_requested_at IS NULL OR house_id IS NOT NULL", name="ck_lords_request_has_house"),
+    )
 
     id=Column(Integer, primary_key=True)
     full_name=Column(String(100), nullable=False)
     photo_url=Column(String(250))
-    house_id=Column(ForeignKey("houses.id"), nullable=False)
+    house_id=Column(ForeignKey("houses.id"))
     house = relationship("House", foreign_keys=[house_id])
+    house_requested_at=Column(DateTime)
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
+
+    @property
+    def is_pending(self):
+        return self.house_id is not None and self.house_requested_at is not None
+
+    @property
+    def is_member(self):
+        return self.house_id is not None and self.house_requested_at is None
+
+    @property
+    def is_active(self):
+        return self.is_member and self.house.is_recognized
 
 class Knight(Base):
     __tablename__="knights"

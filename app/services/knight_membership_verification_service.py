@@ -19,7 +19,7 @@ def decide_join_request(lord_id, knight_id, decision):
             knight_repo = KnightRepository(session)
             knight = knight_repo.get_by_id(int(knight_id))
 
-            if not lord or not knight or not knight.is_pending or knight.house_id != lord.house_id:
+            if not lord or not lord.is_active or not knight or not knight.is_pending or knight.house_id != lord.house_id:
                 return None, "Join request not found."
 
             name = knight.full_name

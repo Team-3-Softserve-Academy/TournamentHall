@@ -1,5 +1,5 @@
 from database.models import Lord, User
-from sqlalchemy import select, func
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 class LordRepository:
@@ -12,7 +12,8 @@ class LordRepository:
             login, 
             password_hash,
             photo_url,
-            house_id
+            house_id,
+            house_requested_at=None,
         ):  
         lord_user=User(
             login=login, 
@@ -23,10 +24,10 @@ class LordRepository:
         self.session.flush()
 
         lord_role=Lord(
-            full_name=full_name, 
+            full_name=full_name,
             photo_url=photo_url,
+            house_requested_at=house_requested_at,
             house_id=house_id,
-            
             user_id=lord_user.id,
         )
 
@@ -48,12 +49,18 @@ class LordRepository:
             select(Lord).options(selectinload(Lord.house))
         ).scalars().all()
 
-    def get_first_by_house(self, house_id):
+    def get_pending_by_house(self, house_id):
         return self.session.execute(
-            select(Lord).where(Lord.house_id==house_id).order_by(Lord.id).limit(1)
-        ).scalars().first()
+            select(Lord)
+            .where(Lord.house_id == house_id, Lord.house_requested_at.is_not(None))
+            .order_by(Lord.house_requested_at)
+        ).scalars().all()
 
-    def count_by_house(self, house_id):
-        return self.session.execute(
-            select(func.count()).select_from(Lord).where(Lord.house_id == house_id)
-        ).scalar_one()
+    def approve_request(self, lord):
+        lord.house_requested_at = None
+        self.session.flush()
+
+    def remove_from_house(self, lord):
+        lord.house_requested_at = None
+        lord.house_id = None
+        self.session.flush()
