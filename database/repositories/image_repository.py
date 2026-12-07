@@ -12,12 +12,13 @@ class ImageRepository:
     def __init__(self):
 
         load_dotenv()
+        load_dotenv(".env.garage")
 
-        access_key=os.getenv("GARAGE_ACCESS_KEY")
-        secret_key=os.getenv("GARAGE_SECRET_KEY")
-        endpoint=os.getenv("GARAGE_ENDPOINT_URL")
-        region=os.getenv("GARAGE_REGION", "garage")
-        self.bucket_name=os.getenv("GARAGE_BUCKET")
+        access_key=os.getenv("GARAGE_DEFAULT_ACCESS_KEY")
+        secret_key=os.getenv("GARAGE_DEFAULT_SECRET_KEY")
+        endpoint="database.service.consul:3900"
+        region="garage"
+        self.bucket_name=os.getenv("GARAGE_DEFAULT_BUCKET")
 
         self.client = minio.Minio(
             endpoint,
