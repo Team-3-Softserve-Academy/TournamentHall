@@ -99,3 +99,8 @@ class KnightRepository:
             .where(User.exiled_by == lord_id)
             .order_by(Knight.full_name)
         ).scalars().all()
+
+    def get_for_update(self, knight_id):
+        return self.session.execute(
+            select(Knight).where(Knight.id == knight_id).with_for_update()
+        ).scalars().first()

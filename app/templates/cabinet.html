@@ -47,6 +47,12 @@
       <li class="list-group-item">
         <strong>Gold:</strong> {{ profile.gold }}
       </li>
+      <li class="list-group-item">
+        <strong>Equipment:</strong>
+        Weapon: {{ profile.weapon.name ~ ' (' ~ profile.weapon.bonus ~ ')' if profile.weapon else 'none' }}
+        · Armor: {{ profile.armor.name ~ ' (' ~ profile.armor.bonus ~ ')' if profile.armor else 'none' }}
+        · <a href="{{ url_for('shop.shop') }}">Shop</a>
+      </li>
       {% endif %}
     </ul>
 
