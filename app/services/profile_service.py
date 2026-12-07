@@ -9,7 +9,6 @@ from app.utils.validators import (
 from database.models import Session
 from database.repositories.house_repository import HouseRepository
 from database.repositories.knight_repository import KnightRepository
-from database.repositories.lord_repository import LordRepository
 from database.repositories.user_repository import UserRepository
 
 logger = logging.getLogger(__name__)
@@ -22,6 +21,37 @@ def _load(session, user_id):
     user = user_repo.get_by_id(int(user_id))
     profile = user_repo.get_profile(user) if user else None
     return user_repo, user, profile
+
+def _change_knight_house(session, knight, choice):
+    if not choice:
+        if knight.house_id is None:
+            return None, "You have no house."
+        was_pending = knight.is_pending
+        KnightRepository(session).remove_from_house(knight)
+        return ("Your request was cancelled." if was_pending else "You left your house."), None
+
+    house = HouseRepository(session).get_by_id(int(choice)) if choice.isdigit() else None
+    if not house or not house.is_recognized:
+        return None, "Choose an existing house."
+    if house.id == knight.house_id:
+        return None, ("Your request is already pending." if knight.is_pending else "You are already in this house.")
+
+    knight.house_id = house.id
+    knight.house_requested_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    return f"Request to join {house.name} sent. A lord of the house has to approve it within 24 hours.", None
+
+def _change_lord_house(session, lord, choice, data):
+    if choice == str(lord.house_id):
+        return None, "You are already in this house."
+    if lord.house.head_id == lord.id:
+        return None, "You are the head of your house and can't leave it."
+    house, err = _resolve_lord_house(HouseRepository(session), data)
+    if err:
+        return None, err
+    lord.house_id = house.id
+    if house.head_id is None:
+        house.head_id = lord.id
+    return f"You are now a lord of {house.name}.", None
 
 
 def change_login(user_id, new_login, current_password):
@@ -110,36 +140,6 @@ def change_house(user_id, data):
         logger.exception("profile_service.change_house failed")
         return None, GENERIC_ERROR
 
-
-def _change_lord_house(session, lord, choice, data):
-    if choice == str(lord.house_id):
-        return None, "You are already in this house."
-    if LordRepository(session).count_by_house(lord.house_id) <= 1:
-        return None, "You are the last lord of your house and can't leave it."
-    house, err = _resolve_lord_house(HouseRepository(session), data)
-    if err:
-        return None, err
-    lord.house_id = house.id
-    return f"You are now a lord of {house.name}.", None
-
-
-def _change_knight_house(session, knight, choice):
-    if not choice:
-        if knight.house_id is None:
-            return None, "You have no house."
-        was_pending = knight.is_pending
-        KnightRepository(session).remove_from_house(knight)
-        return ("Your request was cancelled." if was_pending else "You left your house."), None
-
-    house = HouseRepository(session).get_by_id(int(choice)) if choice.isdigit() else None
-    if not house:
-        return None, "Choose an existing house."
-    if house.id == knight.house_id:
-        return None, ("Your request is already pending." if knight.is_pending else "You are already in this house.")
-
-    knight.house_id = house.id
-    knight.house_requested_at = datetime.now(timezone.utc).replace(tzinfo=None)
-    return f"Request to join {house.name} sent. A lord of the house has to approve it within 24 hours.", None
 
 def change_photo(user_id, photo):
     if not has_photo(photo):

@@ -31,7 +31,7 @@ def _resolve_lord_house(house_repo, data):
 
     if choice.isdigit():
         house = house_repo.get_by_id(int(choice))
-        if house:
+        if house and house.is_recognized:
             return house, None
 
     return None, "Choose an existing house or create a new one."
@@ -82,13 +82,17 @@ def register_user(data: dict, photo=None):
 
                 profile = LordRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password, photo_url=None, house_id=house.id)
 
+                if house.head_id is None:
+                    house.head_id = profile.id
+
             elif role == "Knight":
                 choice = (data.get("house_id") or "").strip()
                 house_id = None
                 if choice:
-                    if not choice.isdigit() or not HouseRepository(session).get_by_id(int(choice)):
+                    house = HouseRepository(session).get_by_id(int(choice)) if choice.isdigit() else None
+                    if not house or not house.is_recognized:
                         return None, "Choose an existing house."
-                    house_id = int(choice)
+                    house_id = house.id
 
                 is_white_knight = (data.get("is_white_knight") == "on")
 

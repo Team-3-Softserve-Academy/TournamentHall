@@ -22,6 +22,10 @@
         <strong>House:</strong>
         {% if profile.house %}
           {{ profile.house }}: <em>"{{ profile.house_motto }}"</em>
+          {% if profile.is_head %}<span class="badge bg-secondary ms-1">Head</span>{% endif %}
+          {% if profile.role == 'Lord' and not profile.house_recognized %}
+            <br><small class="text-muted">Awaiting recognition: {{ profile.house_approvals }}/{{ profile.approvals_needed }} approvals from heads of other houses</small>
+          {% endif %}
           {% if profile.house_status == 'pending' %}
             <br><small class="text-muted">Request pending since {{ profile.house_requested_at }}</small>
           {% endif %}
@@ -63,6 +67,29 @@
         <p class="text-muted mb-0">No pending requests.</p>
       {% endif %}
     </div>
+        {% if profile.is_head and profile.house_recognized %}
+    <div class="card-body border-top">
+      <h2 class="h5">House recognition</h2>
+      {% if profile.houses_to_recognize %}
+        <ul class="list-group">
+          {% for house in profile.houses_to_recognize %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ house.name }} <small class="text-muted">head {{ house.head or '—' }} · {{ house.approvals }}/{{ profile.approvals_needed }}</small></span>
+            {% if house.approved_by_me %}
+              <span class="text-muted small">Approved</span>
+            {% else %}
+              <form method="POST" action="{{ url_for('cabinet.recognize_house', house_id=house.id) }}">
+                <button class="btn btn-sm btn-success">Approve</button>
+              </form>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No houses are waiting.</p>
+      {% endif %}
+    </div>
+    {% endif %}
     <div class="card-body border-top">
       <h2 class="h5">Sent to the Wall by you</h2>
       {% if profile.exiled %}
