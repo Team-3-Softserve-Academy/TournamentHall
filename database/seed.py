@@ -56,18 +56,19 @@ COMMON_FOLK = [
 ]
 
 TOURNAMENTS = [
-    ("Tourney of the Hand", "lord_eddard", 7, "joust",
-     "A joust in honour of the new Hand of the King.",
-     ["knight_jory", "knight_jaime", "knight_loras", "knight_barristan"]),
-    ("Melee at Highgarden", "lord_mace", 14, "melee",
+    ("Tourney of the Hand", "lord_eddard", 7,
+     "A joust and a melee in honour of the new Hand of the King.",
+     {"joust": ["knight_jory", "knight_jaime", "knight_loras", "knight_barristan"],
+      "melee": ["knight_jaime", "knight_brienne"]}),
+    ("Melee at Highgarden", "lord_mace", 14,
      "Open melee in the gardens of Highgarden.",
-     ["knight_loras", "knight_brienne", "knight_oberyn"]),
-    ("Archery at Casterly Rock", "lord_tywin", 21, "archery",
+     {"melee": ["knight_loras", "knight_brienne", "knight_oberyn"]}),
+    ("Archery at Casterly Rock", "lord_tywin", 21,
      "Archery contest under the Rock. No participants yet.",
-     []),
-    ("Tourney at Harrenhal", "lord_tywin", -3, "joust",
+     {"archery": []}),
+    ("Tourney at Harrenhal", "lord_tywin", -3,
      "A tourney that is already over.",
-     ["knight_jaime", "knight_barristan"]),
+     {"joust": ["knight_jaime", "knight_barristan"], "archery": ["knight_oberyn"]}),
 ]
 
 def seed():
@@ -144,14 +145,15 @@ def seed():
 
         tournament_repo = TournamentRepository(session)
         today = datetime.now(timezone.utc).date()
-        for name, lord_login, days, discipline, description, knight_logins in TOURNAMENTS:
+        for name, lord_login, days, description, entries in TOURNAMENTS:
             if tournament_repo.get_by_name(name):
                 continue
             tournament = tournament_repo.create(
-                profile_id(lord_login), name, today + timedelta(days=days), discipline, description,
+                profile_id(lord_login), name, today + timedelta(days=days), list(entries), description,
             )
-            for knight_login in knight_logins:
-                tournament_repo.add_entry(tournament.id, profile_id(knight_login))
+            for td in tournament.disciplines:
+                for knight_login in entries[td.discipline]:
+                    tournament_repo.add_entry(td.id, profile_id(knight_login))
             tournaments_created += 1
 
     print(f"Houses: {houses_created} created, {len(HOUSES) - houses_created} already existed")

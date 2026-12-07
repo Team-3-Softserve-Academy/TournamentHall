@@ -37,6 +37,7 @@ def create():
         return redirect(url_for('tournaments.tournaments'))
 
     data = request.form.to_dict()
+    data["disciplines"] = request.form.getlist("disciplines")
     result, err = create_tournament(claims.get("profile_id"), data)
     if err:
         return _render_list(form_data=data, error=err, status=400)
@@ -63,7 +64,7 @@ def _knight_action(tournament_id, action):
     if claims.get("role") != "Knight":
         flash("Only knights can enroll in tournaments.", "error")
     else:
-        message, err = action(claims.get("profile_id"), tournament_id)
+        message, err = action(claims.get("profile_id"), tournament_id, request.form.get("discipline"))
         flash(err or message, "error" if err else "success")
     return redirect(url_for('tournaments.tournament', tournament_id=tournament_id))
 
