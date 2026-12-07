@@ -23,7 +23,7 @@
         {% if profile.house %}
           {{ profile.house }}: <em>"{{ profile.house_motto }}"</em>
           {% if profile.is_head %}<span class="badge bg-secondary ms-1">Head</span>{% endif %}
-          {% if profile.role == 'Lord' and not profile.house_recognized %}
+          {% if profile.is_head and not profile.house_recognized %}
             <br><small class="text-muted">Awaiting recognition: {{ profile.house_approvals }}/{{ profile.approvals_needed }} approvals from heads of other houses</small>
           {% endif %}
           {% if profile.house_status == 'pending' %}
@@ -48,6 +48,12 @@
     </ul>
 
     {% if profile.role == 'Lord' %}
+    {% if not profile.is_active %}
+    <div class="card-body border-top">
+      <p class="text-muted mb-0">You have no lord rights until you are a member of a recognized house.</p>
+    </div>
+    {% endif %}
+    {% if profile.is_active %}
     <div class="card-body border-top">
       <h2 class="h5">Join requests</h2>
       {% if profile.join_requests %}
@@ -67,6 +73,27 @@
         <p class="text-muted mb-0">No pending requests.</p>
       {% endif %}
     </div>
+    {% endif %}
+        {% if profile.is_head and profile.is_active %}
+    <div class="card-body border-top">
+      <h2 class="h5">Lord join requests</h2>
+      {% if profile.lord_requests %}
+        <ul class="list-group">
+          {% for req in profile.lord_requests %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>{{ req.full_name }} <small class="text-muted">since {{ req.requested_at }}</small></span>
+            <form method="POST" action="{{ url_for('cabinet.lord_request', lord_id=req.lord_id) }}" class="d-flex gap-1">
+              <button name="decision" value="approve" class="btn btn-sm btn-success">Approve</button>
+              <button name="decision" value="decline" class="btn btn-sm btn-outline-secondary">Decline</button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No pending requests.</p>
+      {% endif %}
+    </div>
+    {% endif %}
         {% if profile.is_head and profile.house_recognized %}
     <div class="card-body border-top">
       <h2 class="h5">House recognition</h2>

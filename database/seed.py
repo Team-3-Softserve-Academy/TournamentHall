@@ -29,6 +29,7 @@ HOUSES = [
 LORDS = [
     ("lord_eddard", "Eddard Stark", "House Stark"),
     ("lady_catelyn", "Catelyn Stark", "House Stark"),
+    ("lord_robb", "Robb Stark", "House Stark"),
     ("lord_tywin", "Tywin Lannister", "House Lannister"),
     ("lord_mace", "Mace Tyrell", "House Tyrell"),
     ("lord_doran", "Doran Martell", "House Martell"),
@@ -38,6 +39,7 @@ LORDS = [
 
 UNRECOGNIZED_HOUSES = {"House Baratheon"}
 HOUSE_APPROVALS = [("House Baratheon", "lord_eddard")]
+PENDING_LORDS = {"lord_robb"}
 
 KNIGHTS = [
     ("knight_jory", "Ser Jory Cassel", "House Stark", (13, 12, 14), False),
@@ -92,6 +94,7 @@ def seed():
                 password_hash=hash_password(DEMO_PASSWORD),
                 photo_url=None,
                 house_id=house_ids[house_name],
+                house_requested_at=datetime.now(timezone.utc).replace(tzinfo=None) if login in PENDING_LORDS else None,
             )
             users_created += 1
 

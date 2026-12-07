@@ -31,12 +31,12 @@ def enforce_wall(user_id):
             if now - knight.house_requested_at < REQUEST_TIMEOUT:
                 return False
 
-            lord = LordRepository(session).get_first_by_house(knight.house_id)
-            if not lord:
+            head = knight.house.head
+            if not head:
                 KnightRepository(session).remove_from_house(knight)
                 return False
 
-            exile_knight(session, knight, lord.id)
+            exile_knight(session, knight, head.id)
             return True
 
     except Exception:
@@ -53,11 +53,14 @@ def return_from_wall(lord_id, knight_id):
     try:
         with Session.begin() as session:
             knight = KnightRepository(session).get_by_id(int(knight_id))
+            lord = LordRepository(session).get_by_id(int(lord_id))
             user_repo = UserRepository(session)
             user = user_repo.get_by_id(int(knight.user_id)) if knight else None
 
             if not user or user.exiled_by != int(lord_id):
                 return None, "Exiled knight not found."
+            if not lord or not lord.is_active:
+                return None, "Only lords of recognized houses can return knights from the Wall."
 
             user_repo.release(user)
             return f"{knight.full_name} has returned from the Wall.", None

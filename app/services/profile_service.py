@@ -10,6 +10,7 @@ from database.models import Session
 from database.repositories.house_repository import HouseRepository
 from database.repositories.knight_repository import KnightRepository
 from database.repositories.user_repository import UserRepository
+from database.repositories.lord_repository import LordRepository
 
 logger = logging.getLogger(__name__)
 
@@ -41,17 +42,31 @@ def _change_knight_house(session, knight, choice):
     return f"Request to join {house.name} sent. A lord of the house has to approve it within 24 hours.", None
 
 def _change_lord_house(session, lord, choice, data):
-    if choice == str(lord.house_id):
-        return None, "You are already in this house."
-    if lord.house.head_id == lord.id:
+    if lord.house_id is not None and choice == str(lord.house_id):
+        return None, ("Your request is already pending." if lord.is_pending else "You are already in this house.")
+    if lord.house and lord.house.head_id == lord.id:
         return None, "You are the head of your house and can't leave it."
+
+    if not choice:
+        if lord.house_id is None:
+            return None, "You have no house."
+        was_pending = lord.is_pending
+        LordRepository(session).remove_from_house(lord)
+        return ("Your request was cancelled." if was_pending else "You left your house."), None
+
     house, err = _resolve_lord_house(HouseRepository(session), data)
     if err:
         return None, err
+
     lord.house_id = house.id
     if house.head_id is None:
         house.head_id = lord.id
-    return f"You are now a lord of {house.name}.", None
+        lord.house_requested_at = None
+        note = "" if house.is_recognized else " It has to be recognized by heads of other houses."
+        return f"You are now the head of {house.name}.{note}", None
+
+    lord.house_requested_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    return f"Request to join {house.name} sent. The head of the house has to approve it.", None
 
 
 def change_login(user_id, new_login, current_password):

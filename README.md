@@ -35,21 +35,22 @@ python -m database.seed # from the repo root, after 'alembic upgrade head'
 
 All demo accounts use the password "12345678"
 
-| Login | Role | House | Notes |
-|---|---|---|---|
+| Login                         | Role | House | Notes |
+|-------------------------------|---|---|---|
 | `lord_eddard`, `lady_catelyn` | Lord | House Stark | two lords in one house, Eddard is the head |
-| `lord_tywin` | Lord | House Lannister | head |
-| `lord_mace` | Lord | House Tyrell | head |
-| `lord_doran` | Lord | House Martell | head |
-| `lord_balon` | Lord | House Greyjoy | head |
-| `lord_stannis` | Lord | House Baratheon | head of an unrecognized house, 1 of 3 approvals (from Eddard) |
-| `knight_jory` | Knight | House Stark | |
-| `knight_jaime` | Knight | House Lannister | |
-| `knight_loras` | Knight | House Tyrell | |
-| `knight_oberyn` | Knight | House Martell | |
-| `knight_brienne` | Knight | — | no house |
-| `knight_barristan` | Knight | — | White Knight, stats visible to everyone |
-| `folk_hotpie`, `folk_gendry` | Common Folk | — | |
+| `lord_robb`                   | Lord | House Stark | request pending, Eddard (head) decides |
+| `lord_tywin`                  | Lord | House Lannister | head |
+| `lord_mace`                   | Lord | House Tyrell | head |
+| `lord_doran`                  | Lord | House Martell | head |
+| `lord_balon`                  | Lord | House Greyjoy | head |
+| `lord_stannis`                | Lord | House Baratheon | head of an unrecognized house, 1 of 3 approvals (from Eddard) |
+| `knight_jory`                 | Knight | House Stark | |
+| `knight_jaime`                | Knight | House Lannister | |
+| `knight_loras`                | Knight | House Tyrell | |
+| `knight_oberyn`               | Knight | House Martell | |
+| `knight_brienne`              | Knight | — | no house |
+| `knight_barristan`            | Knight | — | White Knight, stats visible to everyone |
+| `folk_hotpie`, `folk_gendry`  | Common Folk | — | |
 
 The seed also creates four tournaments (one already over) with enrolled knights.
 
@@ -65,6 +66,8 @@ python -m database.seed
 Every house has a head. A lord who creates a new house becomes its head, and a lord who joins a house without a head becomes its head too. The head can't leave the house.
 
 A new house stays unrecognized until three heads of other recognized houses approve it in their cabinets ("House recognition"), or until the admin recognizes it while fewer than three houses are recognized. Unrecognized houses can't be chosen at registration or in Edit profile.
+
+A lord who joins a house with a head sends a request; the head approves or declines it in the cabinet. Until then, and without a house, a lord has no lord rights: no tournaments, no decisions on knights, no returns from the Wall, no house stats.
 
 To try it with the demo data: sign in as `lord_tywin`, then as `lord_mace`, and approve House Baratheon. The second approval makes it the third and recognizes the house.
 

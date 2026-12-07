@@ -80,7 +80,12 @@ def register_user(data: dict, photo=None):
                 if err:
                     return None, err
 
-                profile = LordRepository(session).create(full_name=full_name, login=login, password_hash=hashed_password, photo_url=None, house_id=house.id)
+                requested_at = datetime.now(timezone.utc).replace(tzinfo=None) if house.head_id else None
+
+                profile = LordRepository(session).create(
+                    full_name=full_name, login=login, password_hash=hashed_password,
+                    photo_url=None, house_id=house.id, house_requested_at=requested_at,
+                )
 
                 if house.head_id is None:
                     house.head_id = profile.id

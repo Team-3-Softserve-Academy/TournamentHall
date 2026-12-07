@@ -50,9 +50,7 @@
     <form method="POST" action="{{ url_for('cabinet.edit_house') }}">
       <div class="mb-2">
         <select class="form-select" name="house_id">
-          {% if profile.role == 'Knight' %}
             <option value="" {% if not profile.house_id %}selected{% endif %}>No house</option>
-          {% endif %}
           {% for house in houses %}
             <option value="{{ house.id }}" {% if house.id == profile.house_id %}selected{% endif %}>{{ house.name }}</option>
           {% endfor %}
@@ -63,6 +61,7 @@
       </div>
       {% if profile.role == 'Lord' %}
       <p class="small text-muted mb-1">Only when creating a new house:</p>
+      <p class="small text-muted mb-2">Joining a house sends a request to its head. A new house makes you its head.</p>
       <div class="row g-2 mb-2">
         <div class="col"><input class="form-control" name="new_house_name" placeholder="House name" maxlength="100"></div>
         <div class="col"><input class="form-control" name="new_house_motto" placeholder="Motto" maxlength="200"></div>

@@ -15,11 +15,11 @@ def get_all_lords():
                     "id": lord.id,
                     "role": "Lord",
                     "full_name": lord.full_name,
-                    "house": lord.house.name,
-                    "house_motto": lord.house.motto,
+                    "house": lord.house.name if lord.is_member else None,
+                    "house_motto": lord.house.motto if lord.is_member else None,
                     "photo_url": lord.photo_url,
-                    "is_head": lord.house.head_id == lord.id,
-                    "house_unrecognized": not lord.house.is_recognized,
+                    "is_head": lord.is_member and lord.house.head_id == lord.id,
+                    "house_unrecognized": lord.is_member and not lord.house.is_recognized,
                 }
                 for lord in lords
             ], None
@@ -39,7 +39,7 @@ def _get_viewer_house_id(session, role, profile_id):
 
     if role == "Lord":
         viewer = LordRepository(session).get_by_id(int(profile_id))
-        return viewer.house_id if viewer else None
+        return viewer.house_id if (viewer and viewer.is_active) else None
 
     return None
 
