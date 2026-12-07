@@ -94,6 +94,7 @@ def get_cabinet(user_id):
                     for e in TournamentRepository(session).get_entries_by_knight(profile.id)
                 ]
                 data["wins"] = sum(1 for t in data["tournaments"] if t["is_winner"])
+                data["gold"] = profile.gold
 
             return data, None
 

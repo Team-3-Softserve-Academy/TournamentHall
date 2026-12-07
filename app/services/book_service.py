@@ -80,6 +80,7 @@ def get_all_knights(current_role, current_profile_id, unlocked_id=None):
                     "strength": knight.strength if can_view_stats else None,
                     "dexterity": knight.dexterity if can_view_stats else None,
                     "protection": knight.protection if can_view_stats else None,
+                    "gold": knight.gold if can_view_stats else None,
                 })
 
             return result, None

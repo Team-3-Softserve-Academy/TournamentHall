@@ -13,6 +13,8 @@ logger = logging.getLogger(__name__)
 NAME_MAX = 100
 DESCRIPTION_MAX = 1000
 MIN_PARTICIPANTS = 2
+WIN_REWARD = 100
+PARTICIPATION_REWARD = 10
 
 
 def _d20():
@@ -76,6 +78,7 @@ def get_tournament(tournament_id, current_knight_id=None, current_lord_id=None):
                             "roll": e.roll,
                             "score": e.score,
                             "is_winner": e.is_winner,
+                            "reward": (WIN_REWARD if e.is_winner else PARTICIPATION_REWARD) if held else None,
                         }
                         for e in entries
                     ],
@@ -177,6 +180,8 @@ def run_contest(td):
         leaders = [e for e in leaders if tie_rolls[e.id] == top]
 
     leaders[0].is_winner = True
+    for e in td.entries:
+        e.knight.gold += WIN_REWARD if e.is_winner else PARTICIPATION_REWARD
     td.held_at = datetime.now(timezone.utc).replace(tzinfo=None)
     return leaders[0]
 

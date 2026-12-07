@@ -37,7 +37,7 @@
         {% if d.held %}
       <p class="small text-muted mb-2">Held {{ d.held_at }} · score = d20 + {{ d.stat }}</p>
       <table class="table table-sm align-middle">
-        <thead><tr><th>#</th><th>Knight</th><th>House</th><th class="text-end">Roll</th><th class="text-end">Score</th></tr></thead>
+        <thead><tr><th>#</th><th>Knight</th><th>House</th><th class="text-end">Roll</th><th class="text-end">Score</th><th class="text-end">Gold</th></tr></thead>
         <tbody>
           {% for p in d.participants %}
           <tr {% if p.is_winner %}class="table-warning"{% endif %}>
@@ -46,6 +46,7 @@
             <td>{{ p.house or 'No house' }}</td>
             <td class="text-end">{{ p.roll }}</td>
             <td class="text-end"><strong>{{ p.score }}</strong></td>
+            <td class="text-end">+{{ p.reward }}</td>
           </tr>
           {% endfor %}
         </tbody>

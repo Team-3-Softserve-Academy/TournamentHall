@@ -105,6 +105,7 @@ class Knight(Base):
         CheckConstraint("dexterity BETWEEN 1 AND 20", name="ck_knights_dexterity"),
         CheckConstraint("protection BETWEEN 1 AND 20", name="ck_knights_protection"),
         CheckConstraint("house_requested_at IS NULL OR house_id IS NOT NULL", name="ck_knights_request_has_house"),
+        CheckConstraint("gold >= 0", name="ck_knights_gold"),
     )
 
     id=Column(Integer, primary_key=True)
@@ -119,6 +120,7 @@ class Knight(Base):
     key_hash=Column(String(100))
     key_last_updated=Column(DateTime)
     is_white_knight=Column(Boolean, nullable=False, default=False, server_default=text("false"))
+    gold=Column(Integer, nullable=False, default=50, server_default=text("50"))
 
     user_id=Column(ForeignKey("users.id"), unique=True, nullable=False)
 

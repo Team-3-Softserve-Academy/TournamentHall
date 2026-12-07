@@ -44,6 +44,9 @@
         <strong>White Knight:</strong>
         {{ 'Yes, your stats are visible to everyone' if profile.is_white_knight else 'No, your stats are hidden' }}
       </li>
+      <li class="list-group-item">
+        <strong>Gold:</strong> {{ profile.gold }}
+      </li>
       {% endif %}
     </ul>
 
