@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, flash, redirect, url_for, abort
 from flask_jwt_extended import jwt_required, get_jwt
 from app.services.tournament_service import (
-    get_all_tournaments, get_tournament, create_tournament, enroll, withdraw, today,
+    get_all_tournaments, get_tournament, create_tournament, enroll, withdraw, today, hold_discipline,
 )
 from database.models import DISCIPLINES
 
@@ -50,8 +50,10 @@ def create():
 @jwt_required()
 def tournament(tournament_id):
     claims = get_jwt()
-    knight_id = int(claims["profile_id"]) if claims.get("role") == "Knight" else None
-    data, err = get_tournament(tournament_id, knight_id)
+    profile_id = claims.get("profile_id")
+    knight_id = int(profile_id) if claims.get("role") == "Knight" else None
+    lord_id = int(profile_id) if claims.get("role") == "Lord" else None
+    data, err = get_tournament(tournament_id, knight_id, lord_id)
     if err is not None:
         abort(500)
     if data is None:
@@ -79,3 +81,14 @@ def enroll_knight(tournament_id):
 @jwt_required()
 def withdraw_knight(tournament_id):
     return _knight_action(tournament_id, withdraw)
+
+@tournaments_bp.route('/tournaments/<int:tournament_id>/hold', methods=['POST'])
+@jwt_required()
+def hold(tournament_id):
+    claims = get_jwt()
+    if claims.get("role") != "Lord":
+        flash("Only the lord who proclaimed the tournament can hold it.", "error")
+    else:
+        message, err = hold_discipline(claims.get("profile_id"), tournament_id, request.form.get("discipline"))
+        flash(err or message, "error" if err else "success")
+    return redirect(url_for('tournaments.tournament', tournament_id=tournament_id))
