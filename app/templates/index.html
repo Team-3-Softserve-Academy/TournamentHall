@@ -1,19 +1,56 @@
 {% extends "base.html" %}
 
-{% block title %}Home page{% endblock %}
+{% block title %}The Tourney: fair tournaments for the realm{% endblock %}
 
 {% block content %}
+<section class="hero">
+  <p class="hero-eyebrow">The Tourney</p>
+  <h1 class="hero-title">Fair tournaments for the realm</h1>
+  <p class="hero-lead">
+    Knights' stats stay hidden until the rules reveal them. Lords proclaim tournaments,
+    the dice decide the contests, and the Night's Watch keeps cheaters out.
+  </p>
+  <div class="hero-actions">
+    {% if not current_user %}
+      <a href="{{ url_for('auth.register') }}" class="btn btn-dark btn-lg">Join the hall</a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-outline-dark btn-lg">Sign in</a>
+    {% elif current_user.role == 'Knight' %}
+      <a href="{{ url_for('tournaments.tournaments') }}" class="btn btn-dark btn-lg">Find a tournament</a>
+      <a href="{{ url_for('shop.shop') }}" class="btn btn-outline-dark btn-lg">Visit the shop</a>
+    {% elif current_user.role == 'Lord' %}
+      <a href="{{ url_for('tournaments.tournaments') }}" class="btn btn-dark btn-lg">Proclaim a tournament</a>
+      <a href="{{ url_for('cabinet.cabinet') }}" class="btn btn-outline-dark btn-lg">Your cabinet</a>
+    {% elif current_user.role == 'Admin' %}
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark btn-lg">Admin dashboard</a>
+    {% else %}
+      <a href="{{ url_for('tournaments.tournaments') }}" class="btn btn-dark btn-lg">Watch the tournaments</a>
+    {% endif %}
+  </div>
+</section>
 
-<div class="books">
-    <a href="{{ url_for('books.book_of_knights') }}" class="brand-mark">
-        <span class="brand-text">Book of Knights</span>
-    </a>
-    <a href="{{ url_for('books.book_of_lords') }}" class="brand-mark">
-        <span class="brand-text">Book of Lords</span>
-    </a>
-    <a href="{{ url_for('tournaments.tournaments') }}" class="brand-mark">
-        <span class="brand-text">Tournaments</span>
-    </a>
-</div>
+{% if stats %}
+<section class="home-stats">
+  <div class="stat"><span class="stat-value">{{ stats.knights }}</span><span class="stat-label">knights</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.houses }}</span><span class="stat-label">recognized houses</span></div>
+  <div class="stat"><span class="stat-value">{{ stats.tournaments }}</span><span class="stat-label">tournaments</span></div>
+</section>
+{% endif %}
 
+<section class="home-cards">
+  <a href="{{ url_for('books.book_of_knights') }}" class="home-card">
+    <i class="bi bi-shield-shaded"></i>
+    <h2>Book of Knights</h2>
+    <p>Every knight of the realm. Stats are visible only to lords and their own house.</p>
+  </a>
+  <a href="{{ url_for('books.book_of_lords') }}" class="home-card">
+    <i class="bi bi-bank"></i>
+    <h2>Book of Lords</h2>
+    <p>Lords and the houses they serve, recognized by the heads of other houses.</p>
+  </a>
+  <a href="{{ url_for('tournaments.tournaments') }}" class="home-card">
+    <i class="bi bi-trophy"></i>
+    <h2>Tournaments</h2>
+    <p>Joust, melee and archery. A d20 and the right stat decide the winner.</p>
+  </a>
+</section>
 {% endblock %}

@@ -94,7 +94,8 @@
                 <div class="field-group {% if errors.get('photo') %}has-error{% endif %}">
                     <div class="mb-3">
                         <label for="formFile" class="form-label">Upload Profile Photo</label>
-                        <input class="form-control" type="file" id="formFile" name="photo" accept="image/*" />
+                        <input class="form-control" type="file" id="formFile" name="photo" accept=".png,.jpg,.jpeg,.webp" data-max-bytes="{{ MAX_PHOTO_BYTES }}" />
+                        <div class="form-text">PNG, JPG or WEBP, up to 2 MB.</div>
                     </div>
 
                     {% if errors.get('photo') %}

@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import selectinload
 from database.models import Tournament, TournamentDiscipline, TournamentEntry, Lord, Knight
 
@@ -84,3 +84,8 @@ class TournamentRepository:
             .options(selectinload(TournamentEntry.tournament_discipline).selectinload(TournamentDiscipline.tournament))
             .order_by(Tournament.held_on.desc(), TournamentDiscipline.id)
         ).scalars().all()
+
+    def count(self):
+        return self.session.execute(
+            select(func.count()).select_from(Tournament)
+        ).scalar_one()
