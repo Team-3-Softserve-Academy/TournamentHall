@@ -16,7 +16,7 @@ class ImageRepository:
 
         access_key=os.getenv("GARAGE_DEFAULT_ACCESS_KEY")
         secret_key=os.getenv("GARAGE_DEFAULT_SECRET_KEY")
-        endpoint="database.service.consul:3900"
+        endpoint = os.getenv("GARAGE_LOCAL_ENDPOINT") or "database.service.consul:3900"
         region="garage"
         self.bucket_name=os.getenv("GARAGE_DEFAULT_BUCKET")
 

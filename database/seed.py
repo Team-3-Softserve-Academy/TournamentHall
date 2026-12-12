@@ -6,6 +6,7 @@ Usage (from the repo root, after 'alembic upgrade head'):
 """
 
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from app.services.tournament_service import run_contest
 from app.utils.validators import hash_password
@@ -17,8 +18,10 @@ from database.repositories.knight_repository import KnightRepository
 from database.repositories.lord_repository import LordRepository
 from database.repositories.house_repository import HouseRepository
 from database.repositories.tournament_repository import TournamentRepository
+from database.repositories.image_repository import ImageRepository
 
 DEMO_PASSWORD = "12345678"
+PHOTOS_DIR = Path(__file__).parent / "seed_photos"
 
 HOUSES = [
     ("House Stark", "Winter is Coming"),
@@ -187,6 +190,31 @@ def seed():
     print(f"All demo accounts use the password: {DEMO_PASSWORD}")
     print(f"Tournaments: {tournaments_created} created, {len(TOURNAMENTS) - tournaments_created} already existed")
 
+def seed_photos():
+    linked = 0
+    logins = [login for login, *_ in LORDS] + [login for login, *_ in KNIGHTS]
+    storage = ImageRepository()
+
+    with Session.begin() as session:
+        user_repo = UserRepository(session)
+        for login in logins:
+            user = user_repo.get_by_login(login)
+            profile = user_repo.get_profile(user) if user else None
+            path = PHOTOS_DIR / f"{login}.png"
+            if not profile or profile.photo_url or not path.exists():
+                continue
+            try:
+                key, err = storage.putImageByURL(path.read_bytes(), "image/png", f"photos/seed/{login}.png")
+            except Exception as e:
+                key, err = None, str(e)
+            if err:
+                print(f"Photos: object storage is unavailable ({err}); the remaining photos are skipped")
+                break
+            profile.photo_url = key
+            linked += 1
+
+    print(f"Photos: {linked} linked")
 
 if __name__ == "__main__":
     seed()
+    seed_photos()
