@@ -14,7 +14,12 @@ DB_NAME=os.getenv("DB_NAME")
 
 DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
 
-engine = create_engine(DATABASE_URL, hide_parameters=True)
+engine = create_engine(
+    DATABASE_URL,
+    hide_parameters=True,
+    pool_pre_ping=True,
+    connect_args={"connect_timeout": 3},
+)
 Base=declarative_base()
 Session=sessionmaker(engine)
 
