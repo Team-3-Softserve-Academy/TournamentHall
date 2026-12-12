@@ -31,6 +31,19 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Use it for the Consul service check.
 
+## Running tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest                                   # all tests
+pytest --cov --cov-report=term-missing   # with a coverage report
+```
+
+Tests don't need PostgreSQL or object storage: database calls and storage are mocked.
+
+- `tests/unit/` covers game rules without Flask or the database: contest scoring, tie re-rolls, rewards, equipment bonuses, tournament and registration validation, validators, photo checks.
+- `tests/routes/` covers HTTP behavior with Flask's test client: login redirects, role checks, home page per role, error pages, the request size limit and `/health`.
+
 ## Run locally
 
 ```bash

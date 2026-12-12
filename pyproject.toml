@@ -13,3 +13,11 @@ dependencies = [
     "gunicorn~=27.0",
     "minio~=7.2.20",
 ]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app", "database"]
+omit = ["database/create_admin.py", "database/seed.py", "database/clear_data.py"]

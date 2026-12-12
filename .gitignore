@@ -10,3 +10,6 @@ gunicorn.log
 venv/
 garage/garage
 garage/.env.garage
+.pytest_cache/
+.coverage
+htmlcov/
