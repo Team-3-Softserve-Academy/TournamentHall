@@ -12,6 +12,8 @@ from app.blueprints.tournaments import tournaments_bp
 from app.blueprints.admin import admin_bp
 from app.blueprints.shop import shop_bp
 from app.services.wall_service import enforce_wall, is_ip_banned
+from app.services.photo_service import MAX_PHOTO_BYTES
+from app.services.home_service import get_home_stats
 import logging
 
 
@@ -99,6 +101,8 @@ def create_app():
             }
         }
 
+    app.jinja_env.globals["MAX_PHOTO_BYTES"] = MAX_PHOTO_BYTES
+
     @app.template_global()
     def photo_src(key, role):
         if key:
@@ -110,9 +114,24 @@ def create_app():
         flash("Photo is too large (max 2 MB).", "error")
         return redirect(request.referrer or url_for("index"))
 
+    ERROR_PAGES = {
+        404: ("Page not found", "This page doesn't exist or has moved."),
+        405: ("Action not allowed", "This page can't be opened this way."),
+        500: ("Something went wrong", "We couldn't finish this request. Try again in a minute."),
+    }
+
+    @app.errorhandler(404)
+    @app.errorhandler(405)
+    @app.errorhandler(500)
+    def error_page(e):
+        code = getattr(e, "code", None) or 500
+        title, text = ERROR_PAGES.get(code, ERROR_PAGES[500])
+        return render_template("error.html", code=code, title=title, text=text), code
+
     @app.route('/')
     def index():
-        return render_template("index.html")
+        stats, _ = get_home_stats()
+        return render_template("index.html", stats=stats)
 
     @app.route('/health')
     def health():

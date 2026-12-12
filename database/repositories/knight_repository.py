@@ -1,6 +1,6 @@
 from sqlalchemy.orm import selectinload
 from database.models import Knight, User
-from sqlalchemy import select
+from sqlalchemy import select, func
 
 class KnightRepository:
     def __init__(self, session):
@@ -104,3 +104,8 @@ class KnightRepository:
         return self.session.execute(
             select(Knight).where(Knight.id == knight_id).with_for_update()
         ).scalars().first()
+
+    def count(self):
+        return self.session.execute(
+            select(func.count()).select_from(Knight)
+        ).scalar_one()
