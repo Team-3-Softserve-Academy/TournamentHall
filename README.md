@@ -46,6 +46,8 @@ python -m database.seed # from the repo root, after 'alembic upgrade head'
 
 All demo accounts use the password "12345678"
 
+Seed lords and knights get avatars from `database/seed_photos/` (uploaded to object storage as `photos/seed/<login>.png`). If object storage is unavailable, the seed prints a warning and finishes without photos. Re-running the seed fills photos for existing seed users and never replaces photos users uploaded themselves.
+
 | Login                         | Role | House | Notes |
 |-------------------------------|---|---|---|
 | `lord_eddard`, `lady_catelyn` | Lord | House Stark | two lords in one house, Eddard is the head |
