@@ -10,7 +10,7 @@ class Config:
 
     JWT_TOKEN_LOCATION = ["cookies"]
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24)
-    JWT_COOKIE_SECURE = False
+    JWT_COOKIE_SECURE = os.getenv("JWT_COOKIE_SECURE", "false").strip().lower() == "true"
     JWT_COOKIE_CSRF_PROTECT = False
     JWT_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SAMESITE = "Lax"

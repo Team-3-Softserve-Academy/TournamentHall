@@ -14,6 +14,8 @@ from app.blueprints.shop import shop_bp
 from app.services.wall_service import enforce_wall, is_ip_banned
 from app.services.photo_service import MAX_PHOTO_BYTES
 from app.services.home_service import get_home_stats
+from sqlalchemy import text
+from database.models import Session
 import logging
 
 
@@ -61,7 +63,7 @@ def create_app():
     app.register_blueprint(admin_bp)
     app.register_blueprint(shop_bp)
 
-    WALL_OPEN_ENDPOINTS = {"wall.the_wall", "auth.logout", "static"}
+    WALL_OPEN_ENDPOINTS = {"wall.the_wall", "auth.logout", "static", "health"}
 
     @app.before_request
     def send_exiled_to_wall():
@@ -135,6 +137,12 @@ def create_app():
 
     @app.route('/health')
     def health():
-        return {'status': 'ok'}, 200
+        try:
+            with Session() as session:
+                session.execute(text("SELECT 1"))
+        except Exception:
+            logging.getLogger(__name__).exception("health check: database unavailable")
+            return {"status": "fail", "db": "fail"}, 503
+        return {"status": "ok", "db": "ok"}, 200
 
     return app

@@ -20,6 +20,17 @@ cp .env.example .env    #then fill the DB settings and secrets
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
+`JWT_COOKIE_SECURE=true` makes the login cookie HTTPS-only. Keep it `false` locally and on any setup without HTTPS, otherwise login won't work.
+
+## Health check
+
+`GET /health` checks the database with `SELECT 1`:
+
+- `200 {"status": "ok", "db": "ok"}` when the database answers;
+- `503 {"status": "fail", "db": "fail"}` when it doesn't (connection timeout is 3 s).
+
+Use it for the Consul service check.
+
 ## Run locally
 
 ```bash
